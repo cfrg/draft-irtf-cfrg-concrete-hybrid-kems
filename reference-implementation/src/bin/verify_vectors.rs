@@ -3,7 +3,7 @@
 use concrete_hybrid_kem::{
     hybrid::HybridKem,
     test_vectors::{HybridKemTestVector, TestVectors, VerifyError},
-    MlKem1024P384, MlKem768P256, MlKem768X25519,
+    MlKem1024P384, MlKem1024P521, MlKem768P256, MlKem768X25519,
 };
 use std::env;
 use std::fs;
@@ -46,7 +46,10 @@ fn main() {
     let mlkem1024_p384 =
         verify_hybrid_kem_vectors::<MlKem1024P384>("MLKEM1024-P384", &test_vectors.mlkem1024_p384);
 
-    if mlkem768_p256 && mlkem768_x25519 && mlkem1024_p384 {
+    let mlkem1024_p521 =
+        verify_hybrid_kem_vectors::<MlKem1024P521>("MLKEM1024-P521", &test_vectors.mlkem1024_p521);
+
+    if mlkem768_p256 && mlkem768_x25519 && mlkem1024_p384 && mlkem1024_p521 {
         println!("✅ All test vectors verified successfully!");
     } else {
         println!("❌ Some test vectors failed verification");

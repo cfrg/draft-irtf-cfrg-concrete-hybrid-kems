@@ -75,6 +75,24 @@ impl hybrid::HybridKemConstants for MlKem1024P384Constants {
 pub type MlKem1024P384 =
     hybrid::GC<kem::MlKem1024, group::P384, prg::Shake256, kdf::Sha3_256, MlKem1024P384Constants>;
 
+// MLKEM1024-P521
+pub struct MlKem1024P521Constants;
+
+impl kem::SeedSize for MlKem1024P521Constants {
+    const SEED_SIZE: usize = 32;
+}
+
+impl kem::SharedSecretSize for MlKem1024P521Constants {
+    const SHARED_SECRET_SIZE: usize = 32;
+}
+
+impl hybrid::HybridKemConstants for MlKem1024P521Constants {
+    const LABEL: &'static [u8] = b"MLKEM1024-P521";
+}
+
+pub type MlKem1024P521 =
+    hybrid::GC<kem::MlKem1024, group::P521, prg::Shake256, kdf::Sha3_256, MlKem1024P521Constants>;
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -95,6 +113,10 @@ mod test {
             MlKem1024P384Constants::LABEL,
             &hex!("4d4c4b454d313032342d50333834")
         );
+        assert_eq!(
+            MlKem1024P521Constants::LABEL,
+            &hex!("4d4c4b454d313032342d50353231")
+        );
     }
 
     #[test]
@@ -110,6 +132,11 @@ mod test {
     #[test]
     fn mlkem1024_p384() {
         test_all::<MlKem1024P384>();
+    }
+
+    #[test]
+    fn mlkem1024_p521() {
+        test_all::<MlKem1024P521>();
     }
 
     #[test]

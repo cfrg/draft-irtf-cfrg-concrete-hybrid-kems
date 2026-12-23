@@ -4,17 +4,18 @@ This crate provides reference implementations of concrete hybrid Key Encapsulati
 
 ## Overview
 
-Hybrid KEMs combine classical and post-quantum cryptographic algorithms to provide both current security and future-proofing against quantum attacks. This implementation provides three concrete instantiations:
+Hybrid KEMs combine classical and post-quantum cryptographic algorithms to provide both current security and future-proofing against quantum attacks. This implementation provides four concrete instantiations:
 
-- **QSF-P256-MLKEM768-SHAKE256-SHA3256**: P-256 elliptic curve + ML-KEM-768
-- **QSF-X25519-MLKEM768-SHAKE256-SHA3256**: X25519 + ML-KEM-768 (X-Wing compatible)
-- **QSF-P384-MLKEM1024-SHAKE256-SHA3256**: P-384 elliptic curve + ML-KEM-1024
+- **MLKEM768-P256**: P-256 elliptic curve + ML-KEM-768
+- **MLKEM768-X25519**: X25519 + ML-KEM-768 (X-Wing compatible)
+- **MLKEM1024-P384**: P-384 elliptic curve + ML-KEM-1024
+- **MLKEM1024-P521**: P-521 elliptic curve + ML-KEM-1024
 
 ## Features
 
 - **Post-quantum security**: Combines classical elliptic curve cryptography with ML-KEM (NIST's standardized post-quantum KEM)
 - **Standards compliant**: Implements the draft IETF specification
-- **Multiple curves**: Supports P-256, P-384, and X25519 elliptic curves
+- **Multiple curves**: Supports P-256, P-384, P-521, and X25519 elliptic curves
 - **Test vectors**: Includes utilities for generating and verifying test vectors
 - **X-Wing compatibility**: The X25519+ML-KEM-768 instantiation is compatible with X-Wing
 
@@ -75,7 +76,7 @@ cargo test
 
 ## Dependencies
 
-- **Elliptic Curves**: `p256`, `p384`, `x25519-dalek`
+- **Elliptic Curves**: `p256`, `p384`, `p521`, `x25519-dalek`
 - **Post-Quantum**: `ml-kem`
 - **Hash Functions**: `sha3` (for SHAKE256 and SHA3-256)
 - **Utilities**: `rand`, `hex`, `serde`

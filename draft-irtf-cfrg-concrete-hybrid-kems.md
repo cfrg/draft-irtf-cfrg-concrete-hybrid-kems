@@ -186,15 +186,15 @@ the concrete nominal groups, and {{nominal-kems}} defines the nominal KEMs.
 ## Nominal Groups {#nominal-groups}
 
 This section specifies concrete nominal groups that implement the abstraction
-in {{HYBRID-KEMS}}. It includes groups based on the NIST curves P-256 and
-P-384, as well as a group based on Curve25519.
+in {{HYBRID-KEMS}}. It includes groups based on the NIST curves P-256,
+P-384, and P-521, as well as a group based on Curve25519.
 
-### P-256 and P-384 Nominal Groups {#group-nist}
+### P-256, P-384, and P-521 Nominal Groups {#group-nist}
 
-The NIST P-256 and P-384 elliptic curves are defined in {{SP800-186}}.  They
-are widely used for key agreement and digital signature.  In this section, we
-define how they meet the Nominal Group interface described in
-{{HYBRID-KEMS}}.
+The NIST P-256, P-384, and P-521 elliptic curves are defined in
+{{SP800-186}}.  They are widely used for key agreement and digital signature.
+In this section, we define how they meet the Nominal Group interface described
+in {{HYBRID-KEMS}}.
 
 Group elements are elliptic curve points, represented as byte strings in the
 uncompressed representation defined by the Elliptic-Curve-Point-to-Octet-String
@@ -202,7 +202,7 @@ function in {{SEC1}}.  Scalars are represented as integers in big-endian byte
 order.  The generator `g` is the standard base point defined in Section 3.2.1 of
 {{SP800-186}}.
 
-The Nominal Group algorithms are the same for both groups:
+The Nominal Group algorithms are the same for all three groups:
 
 `Exp(p, x) -> q`:
 : This function computes scalar multiplication between the
@@ -224,14 +224,18 @@ Given a seed, the RandomScalar algorithm is defined as follows:
 def RandomScalar(seed):
   start = 0
   end = Nscalar
-  sk = OS2IP(seed[start : end])
+  bytes = seed[start : end]
+  bytes[0] = bytes[0] & bitmask
+  sk = OS2IP(bytes)
 
   while sk == 0 || sk >= order:
     start = end
     end = end + Nscalar
     if end > len(seed):
         raise Exception("Rejection sampling failed")
-    sk = OS2IP(seed[start : end])
+    bytes = seed[start : end]
+    bytes[0] = bytes[0] & bitmask
+    sk = OS2IP(bytes)
   return sk
 ~~~
 
@@ -252,7 +256,18 @@ P-256:
 P-384:
 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf
   581a0db248b0a77aecec196accc52973
+
+P-521:
+0x01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  fa51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409
 ~~~
+
+The `bitmask` variable represents a mask that clears the bits of the first byte
+that lie above the bit length of `order`.  Its value is 0xff for P-256 and
+P-384, and 0x01 for P-521.  These are the same values used by the DeriveKeyPair
+function in Section 7.1.3 of {{?RFC9180}}.  With this mask, the chance of a
+single rejection for P-521 is < 2^-262.  Since `Nseed` equals `Nscalar` for
+P-521, this is also the chance that RandomScalar fails.
 
 The group constants for the P-256 group are as follows:
 
@@ -282,6 +297,21 @@ The group constants for the P-384 group are as follows:
 
 `Nss`:
 : 48
+{:compact}
+
+The group constants for the P-521 group are as follows:
+
+`Nseed`:
+: 66
+
+`Nscalar`:
+: 66
+
+`Nelem`:
+: 133
+
+`Nss`:
+: 66
 {:compact}
 
 ### Curve25519 Nominal Group {#group-curve25519}
@@ -421,6 +451,10 @@ MLKEM1024-P384:
 : A hybrid KEM composing ML-KEM-1024 and P-384 using the CG framework, with
   SHAKE256 as the PRG and SHA3-256 as the KDF.
 
+MLKEM1024-P521:
+: A hybrid KEM composing ML-KEM-1024 and P-521 using the CG framework, with
+  SHAKE256 as the PRG and SHA3-256 as the KDF.
+
 Each instance specifies the PQ and traditional KEMs being combined, the
 combiner construction from {{HYBRID-KEMS}}, the `label` to use for domain
 separation in the combiner function, as well as the PRG and KDF functions to
@@ -514,6 +548,35 @@ The following constants for the hybrid KEM are also defined:
 : 32
 {:compact}
 
+## MLKEM1024-P521
+
+This hybrid KEM combines ML-KEM-1024 with P-521 using the CG framework from
+{{HYBRID-KEMS}}. It has the following components:
+
+* `Group_T`: P-521 {{group-nist}}
+* `KEM_PQ`: ML-KEM-1024 {{mlkem}}
+* `PRG`: SHAKE-256 {{FIPS202}}
+* `KDF`: SHA3-256 {{FIPS202}}
+* `Label`: `MLKEM1024-P521` (hex: 4d4c4b454d313032342d50353231)
+
+The following constants for the hybrid KEM are also defined:
+
+`Nseed`:
+: 32
+
+`Nek`:
+: 1701
+
+`Ndk`:
+: 32
+
+`Nct`:
+: 1701
+
+`Nss`:
+: 32
+{:compact}
+
 # Security Considerations
 
 The Security Considerations section in generic hybrid KEM framework lays out the
@@ -531,8 +594,8 @@ according to the framework to be secure {{HYBRID-KEMS}}.  In brief:
 
 The components used in this document meet these requirements:
 
-* The security of X25519, P-256, and P-384 as nominal groups is shown in
-  {{ABH+21}}.
+* The security of X25519, P-256, P-384, and P-521 as nominal groups is shown
+  in {{ABH+21}}.
 * ML-KEM is shown to be IND-CCA in {{https://eprint.iacr.org/2024/843}} and
   shown to be C2PRI in {{XWING}}.
 * The sponge construction used by SHA3-256 is shown to be indifferentiable from a
@@ -552,6 +615,7 @@ Labels" registry:
 | "MLKEM768-P256" | CG | ML-KEM-768   | P-256       | SHA3-256 | SHAKE-256 | 32    | 32  | [RFCXXXX] |
 | "\\.//^\\" | CG | ML-KEM-768   | Curve25519  | SHA3-256 | SHAKE-256 | 32    | 32  | [RFCXXXX] |
 | "MLKEM1024-P384" | CG | ML-KEM-1024  | P-384       | SHA3-256 | SHAKE-256 | 32    | 32  | [RFCXXXX] |
+| "MLKEM1024-P521" | CG | ML-KEM-1024  | P-521       | SHA3-256 | SHAKE-256 | 32    | 32  | [RFCXXXX] |
 {: #iana-table title="Hybrid KEM Labels" }
 
 \[ RFC EDITOR: Please replace "XXXX" above with the number assigned to this RFC \]
@@ -573,7 +637,7 @@ Section 6.2 of {{FIPS203}}, with `Nrandom = 32`.
 
 # Test Vectors
 
-This section provides test vectors for the three concrete hybrid KEM
+This section provides test vectors for the four concrete hybrid KEM
 instantiations defined in this document. Each test vector represents a single
 key generation followed by an encapsulation:
 
