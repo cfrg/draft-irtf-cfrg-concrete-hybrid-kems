@@ -30,18 +30,17 @@ concrete-hybrid-kem = "0.1.0"
 ### Basic Example
 
 ```rust
-use concrete_hybrid_kem::{QsfX25519MlKem768Shake256Sha3256, Kem};
-use rand::rngs::OsRng;
+use concrete_hybrid_kem::{MlKem768X25519, kem::Kem};
 
 // Generate a keypair
-let mut rng = OsRng;
-let (private_key, public_key) = QsfX25519MlKem768Shake256Sha3256::keygen(&mut rng)?;
+let mut rng = rand::rng();
+let (private_key, public_key, _subkeys) = MlKem768X25519::generate_key_pair(&mut rng);
 
 // Encapsulate to generate a shared secret
-let (ciphertext, shared_secret_sender) = QsfX25519MlKem768Shake256Sha3256::encaps(&public_key, &mut rng)?;
+let (shared_secret_sender, ciphertext) = MlKem768X25519::encaps(&public_key, &mut rng);
 
 // Decapsulate to recover the shared secret
-let shared_secret_receiver = QsfX25519MlKem768Shake256Sha3256::decaps(&private_key, &ciphertext)?;
+let shared_secret_receiver = MlKem768X25519::decaps(&private_key, &ciphertext);
 
 assert_eq!(shared_secret_sender, shared_secret_receiver);
 ```
@@ -57,12 +56,12 @@ cargo run --bin generate_vectors
 
 ### Verify Test Vectors
 ```bash
-cargo run --bin verify_vectors
+cargo run --bin verify_vectors -- ../test-vectors.json
 ```
 
 ### Convert Vectors to Markdown
 ```bash
-cargo run --bin vectors_to_markdown
+cargo run --bin vectors_to_markdown -- ../test-vectors.json
 ```
 
 ## Testing

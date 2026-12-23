@@ -237,8 +237,9 @@ def RandomScalar(seed):
 
 RandomScalar fails with cryptographically negligible probability, as long as the
 input seed is uniformly random. (The chance of a single rejection is < 2^-32 for
-P-256 and < 2^-192 for P-384. The chance of more than Nreject rejections is thus
-< 2^-128 for P-256 and < 2^-192 for P-384.)
+P-256 and < 2^-192 for P-384. The chance of exhausting the seed (i.e., more than
+`Nseed / Nscalar - 1` rejections) is thus < 2^-128 for P-256 and < 2^-192 for
+P-384.)
 
 The OS2IP function converts a byte string to a non-negative integer, as
 described in {{!RFC8017}}, assuming big-endian byte order.  The `order` variable
@@ -300,7 +301,7 @@ The following functions for the Curve25519 nominal group are defined:
 
 `ElementToSharedSecret(p) -> ss`:
 : Implemented by the identity function,
-  i.e., by outputting P.
+  i.e., by outputting `p`.
 
 The following constants are also defined.
 
@@ -401,7 +402,7 @@ abstraction from {{HYBRID-KEMS}} and meet the required security definitions.
 
 ### SHA-3
 
-The SHA-3 hash function is defined in {{FIPS202}}.  It produces a 32-byte
+The SHA3-256 hash function is defined in {{FIPS202}}.  It produces a 32-byte
 output, so it is appropriate for use in hybrid KEMs with `Nss = 32`.
 
 # Concrete Hybrid KEM Instances
@@ -516,18 +517,18 @@ The following constants for the hybrid KEM are also defined:
 
 # Security Considerations
 
-The Security Considerations section in generic hybrid KEM framework lays out the
-requirements for component algorithms in order for a hybrid KEM constructed
-according to the framework to be secure {{HYBRID-KEMS}}.  In brief:
+The Security Considerations section in the generic hybrid KEM framework lays
+out the requirements for component algorithms in order for a hybrid KEM
+constructed according to the framework to be secure {{HYBRID-KEMS}}.  In brief:
 
 * A nominal group needs to be one in which the Strong Diffie-Hellman problem is
   hard.
-* A KEM need to be IND-CCA secure.
+* A KEM needs to be IND-CCA secure.
 * When the C2PRI combiner is used (as it is here), the PQ KEM also needs to
   satisfy the C2PRI property.
 * KDFs need to be indifferentiable from a random oracle, even by a quantum
   attacker.
-* A PRG needs to be a secure pseudo-random generator
+* A PRG needs to be a secure pseudo-random generator.
 
 The components used in this document meet these requirements:
 
@@ -592,12 +593,13 @@ specifications).  The `encapsulation_key` and `ciphertext` fields reflect the
 concatenated encapsulation keys and ciphertexts (in (PQ, T) order) called for in
 the hybrid KEM specifications.
 
-The `decapsulation_key_pq` values are ML-KEM expanded private keys in the format
-defined by {{FIPS203}}.  The `decapsulation_key_t` values for X25519 are simply
+The `decapsulation_key_pq` values are 64-byte ML-KEM seeds, from which the
+ML-KEM key pair is derived as `KeyGen_internal(seed[0:32], seed[32:64])` (see
+{{mlkem}}).  The `decapsulation_key_t` values for X25519 are simply
 opaque 32-byte strings.  The `decapsulation_key_t` values for the NIST curves
 are big-endian integers reflecting the private scalar value for the private key.
-This format is identical to the `privateKey` value used in the PKCS#8 format for
-private keys {{?RFC5915}}.
+This format is identical to the `privateKey` field of the ECPrivateKey structure
+defined in {{?RFC5915}}.
 
 {::include test-vectors.md}
 
@@ -605,6 +607,6 @@ private keys {{?RFC5915}}.
 {:numbered="false"}
 
 Thanks to Chris Wood and Britta Hale for contributions to early versions of this
-document. Thanks to Filippo Valsorda for the ASCII art labels for the
+document. Thanks to Filippo Valsorda for the earlier ASCII art labels for the
 non-X-Wing hybrid KEMs. Thanks to Mike Ounsworth, Bas Westerbaan, and Chris
 Patton for independent validation of the test vectors.
