@@ -66,7 +66,7 @@ impl NominalGroup for X25519 {
 }
 
 macro_rules! define_nist_group {
-    ($group:ident, $mod:ident, $nseed:literal, $curve:ident) => {
+    ($group:ident, $mod:ident, $nseed:literal, $curve:ident, $mask:literal) => {
         pub struct $group;
 
         impl SeedSize for $group {
@@ -111,6 +111,7 @@ macro_rules! define_nist_group {
                     let scalar_bytes = &seed[start..end];
                     let mut scalar_repr = <$mod::Scalar as PrimeField>::Repr::default();
                     scalar_repr.copy_from_slice(scalar_bytes);
+                    scalar_repr[0] &= $mask;
 
                     let Some(scalar) = $mod::Scalar::from_repr(scalar_repr).into_option() else {
                         continue;
@@ -163,12 +164,20 @@ macro_rules! define_nist_group {
     };
 }
 
-define_nist_group! { P256, p256, 128, NistP256 }
-define_nist_group! { P384, p384, 48, NistP384 }
+// The last argument is the RandomScalar bitmask applied to the first byte of each candidate
+define_nist_group! { P256, p256, 128, NistP256, 0xff }
+define_nist_group! { P384, p384, 48, NistP384, 0xff }
+define_nist_group! { P521, p521, 66, NistP521, 0x01 }
 
 #[cfg(test)]
 mod test {
     use super::*;
+
+    // The order of the P-521 group, as a 66-byte big-endian integer
+    const P521_ORDER: [u8; 66] = hex!(
+        "01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        "fa51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409"
+    );
 
     pub fn test_basic_ops<G: NominalGroup>() {
         // Test generator
@@ -266,6 +275,54 @@ mod test {
     #[test]
     fn p384() {
         test_all::<P384>();
+    }
+
+    #[test]
+    fn p521() {
+        test_all::<P521>();
+    }
+
+    #[test]
+    fn p521_random_scalar_mask() {
+        // Only the low bit of the first byte of the seed is used
+        let seed = vec![0xa5u8; P521::SEED_SIZE];
+        let mut masked_seed = seed.clone();
+        masked_seed[0] &= 0x01;
+
+        let scalar = P521::random_scalar(&seed);
+        assert_eq!(scalar, P521::random_scalar(&masked_seed));
+        assert_eq!(scalar[0], 0x01);
+        assert_eq!(&scalar[1..], &seed[1..]);
+    }
+
+    #[test]
+    #[should_panic(expected = "Rejection sampling failure")]
+    fn p521_random_scalar_reject() {
+        // After masking, an all-0xff seed is 2^521 - 1, which exceeds the order
+        let seed = vec![0xffu8; P521::SEED_SIZE];
+        P521::random_scalar(&seed);
+    }
+
+    #[test]
+    fn p521_random_scalar_order_minus_one() {
+        // After masking, the seed is order - 1, which is the largest valid scalar
+        let mut seed = P521_ORDER.to_vec();
+        seed[0] = 0xff;
+        seed[65] -= 1;
+
+        let mut expected = P521_ORDER.to_vec();
+        expected[65] -= 1;
+
+        assert_eq!(P521::random_scalar(&seed), expected);
+    }
+
+    #[test]
+    #[should_panic(expected = "Rejection sampling failure")]
+    fn p521_random_scalar_order() {
+        // After masking, the seed is equal to the order, which is rejected
+        let mut seed = P521_ORDER.to_vec();
+        seed[0] = 0xff;
+        P521::random_scalar(&seed);
     }
 
     #[test]
