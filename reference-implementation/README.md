@@ -59,6 +59,11 @@ cargo run --bin generate_vectors
 cargo run --bin verify_vectors -- ../test-vectors.json
 ```
 
+### Verify Negative Test Vectors
+```bash
+cargo run --bin negative_vectors -- verify ../negative-test-vectors.json
+```
+
 ### Convert Vectors to Markdown
 ```bash
 cargo run --bin vectors_to_markdown -- ../test-vectors.json

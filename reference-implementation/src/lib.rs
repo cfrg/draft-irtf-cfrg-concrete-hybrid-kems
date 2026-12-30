@@ -21,6 +21,9 @@ pub mod prg;
 /// Definition of test vector formats, generation, and validation
 pub mod test_vectors;
 
+/// Test vectors for inputs that must be rejected
+pub mod negative_vectors;
+
 /// The hybrid KEM frameworks
 pub mod hybrid;
 

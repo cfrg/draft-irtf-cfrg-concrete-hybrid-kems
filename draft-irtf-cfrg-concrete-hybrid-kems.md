@@ -652,6 +652,24 @@ causes failure.)
 
 {::include test-vectors.md}
 
+# Negative Test Vectors
+
+This section provides inputs for which the hybrid KEMs defined in this document
+raise an error.  Each test vector is an input either to deterministic encapsulation
+(`encapsulation_key` and `randomness`) or to decapsulation (`decapsulation_key` and
+`ciphertext`).  In each case, only the part of the input used by the traditional
+component is invalid.  The description of each vector states the reason that it is
+invalid, where `ek_T` and `ct_T` are the traditional components of the encapsulation
+key and ciphertext.
+
+For MLKEM768-P256 and MLKEM1024-P384, the vectors include elements that are not
+valid points on the curve, and randomness for which RandomScalar rejects every
+candidate ({{group-nist}}).  For MLKEM768-X25519, the vectors include every encoding
+of a point of small order, for which the output of X25519 is the all-zero value
+({{group-curve25519}}).
+
+{::include negative-test-vectors.md}
+
 # Acknowledgments
 {:numbered="false"}
 

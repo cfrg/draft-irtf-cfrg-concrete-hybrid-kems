@@ -49,5 +49,9 @@ name = "verify_vectors"
 path = "src/bin/verify_vectors.rs"
 
 [[bin]]
+name = "negative_vectors"
+path = "src/bin/negative_vectors.rs"
+
+[[bin]]
 name = "vectors_to_markdown"
 path = "src/bin/vectors_to_markdown.rs"
