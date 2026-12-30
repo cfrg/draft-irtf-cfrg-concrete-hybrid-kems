@@ -97,6 +97,10 @@ Table of Contents
      B.1.  MLKEM768-P256
      B.2.  MLKEM768-X25519
      B.3.  MLKEM1024-P384
+   Appendix C.  Negative Test Vectors
+     C.1.  MLKEM768-P256
+     C.2.  MLKEM768-X25519
+     C.3.  MLKEM1024-P384
    Acknowledgments
    Authors' Addresses
 
@@ -4933,6 +4937,1649 @@ B.3.  MLKEM1024-P384
                 ae983ab61b3070e
    shared_secret = 4685837c6b1841eef12c85a9bd7494f1f37cfb12ab2980a3
                    7059aa4e2438964a
+
+Appendix C.  Negative Test Vectors
+
+   This section provides inputs for which the hybrid KEMs defined in
+   this document raise an error.  Each test vector is an input either to
+   deterministic encapsulation (encapsulation_key and randomness) or to
+   decapsulation (decapsulation_key and ciphertext).  In each case, only
+   the part of the input used by the traditional component is invalid.
+   The description of each vector states the reason that it is invalid,
+   where ek_T and ct_T are the traditional components of the
+   encapsulation key and ciphertext.
+
+   For MLKEM768-P256 and MLKEM1024-P384, the vectors include elements
+   that are not valid points on the curve, and randomness for which
+   RandomScalar rejects every candidate (Section 3.1.1).  For
+   MLKEM768-X25519, the vectors include every encoding of a point of
+   small order, for which the output of X25519 is the all-zero value
+   (Section 3.1.2).
+
+C.1.  MLKEM768-P256
+
+   Encaps: ek_T is not on the curve
+
+   encapsulation_key = d036526bb854ebcc0cc3d116f0c6c36d844a5971c965
+                       e85c71a6c712a64dfc451e9d3023c9a7bf5d7985b6bb
+                       69c456a45443b3cc8137d61902d1c95b7ec7a7fa2a00
+                       294930a0441a83da9f0c04a79977b679f77e5768c70f
+                       64976d003daf5834aed0b62490b65105832ceb433102
+                       2f59a88eadf856eb7a36643c21989740c3f85661317d
+                       f704589e86079da02f1a9560c07980266296acc67423
+                       21676ea08106919e69cc4e41389d01c307a2f5175a49
+                       ca66c3be03b1cc88acca58ca9535b91d8993a7c8c221
+                       91a71ffc299b01a963d206c0250bb624961521a86145
+                       695a74f916fe194675c8c593380ecd8b559a8c82c222
+                       7c995448fc282ad084ba38a05a74b40a82c138507c85
+                       7e2c89fb01a35f1a0efc0a299ffb3d0efb1dab01a78c
+                       74327ea9c5b8a3af80100c8da52c96055fd3c555ea34
+                       2a4d9b6cd2126fa5200f3231294d6a0cffe0854108ab
+                       4626b8eb7433a7fa25a2b7b1918bb868e7b0cc4518d1
+                       f692c920a27a342ce4960f4440c33621053b21c39275
+                       5de3cca43dd13e4e0c6d943057d9a931938c72aed896
+                       5b289e6684a91da2c823e47353d37c00a7486e1cc113
+                       ea413f26278a2c9cb37c7b52e76a507125d0a30767cc
+                       9a98eb646be2303963b9762851293169638c1693a532
+                       4b7b0efec68e8659bd917ab7fb305b7c918e463723e0
+                       b8a0c911b38bb7cd493097d39c9b4dc7c70746753f56
+                       c1ebf4273dec35aa9abf03624ab69aa7bc034d533b81
+                       bf188abcbcb1e1bc1643441bb2d070cd772b0731b0b5
+                       b89e83565531595ca8623781faba98835d78841f2ed5
+                       0d17b04d94aa6eca32cd4d93366f69413ef57ae96ca8
+                       850c4d47ca0b1afc2e07727e768148d87b5d5bd47709
+                       2b7f6136273cfb90598a730921af61f22dff2333130a
+                       c95c0304b271232cb945ac8a6fd45490847253d97339
+                       53b146cf837b40ac7f39ea104766b316590a657ac200
+                       03a20e108bab9b900690699eac88d9043773aa459df7
+                       40faab29fd2865a786743582916e782351f64ee7a604
+                       c153a26272171010cbc669c053fc7deb8c7785c166e9
+                       bc9b5071574be0a2e2c620f3c275eb9996117bcd38e0
+                       5060404e37867781d22e9a28308d739936b410b56809
+                       3224adceb5cda2f01e0d7c770fb37ac227153f0c6d72
+                       eb5458260c45374f4ee852cb70018fcb8ba8728926f1
+                       6eb312b65ca8cd79fbc3207c1b1923b82c337562c15f
+                       2a4a130b1811162677da853b300a175183120023aea0
+                       7b4182275af117390a13c8609513568baa763307d825
+                       aaae64186c37a68790786c262645ca43bdfcb152dcbb
+                       068704687b0565dbc20cd7023794964584a1828b4d3f
+                       da8202286f316b108c91cdd816813b719a207435b859
+                       521077979f1cab0db814618093bee1b6a5013f0a1218
+                       1ab64f7f7bc3e14c145bea5da45349c3b14a91fa7760
+                       31c1d3b32d7292a9f368b565523df996327c14931ba0
+                       090e454377c082d6f126c529731d249dfb42a41dfba0
+                       4e767534129da4324ca4d8876f2c9f8892538948674a
+                       fabd63d86749bb68f6e681f30933b797ccc5378dcc33
+                       8c9cd301bd13c02ba324a440b538a4166939ce9f3c0f
+                       bed47dca15a33a87753e1c390bbcaa8f2485b56900aa
+                       06b783177cf2603b68bb73f362ae3fb7751c292eb071
+                       5d6bd4471171fd7728ade70a28099d1b1c7f04adb7d5
+                       d2643c18c0f7d57eaccf22fd6247d3a1dcd9fb4c6373
+                       0e3470eca412662233c2ed938b7ff90ce52cfbd0e7c3
+                       dea7c2d437f3d3a3753175f63274b2d4a6
+   randomness = 6232b0f7fd849342ed11bf6debd5b1ae725a8f299d0565c36c3
+                d12d81b7e268f2bf98b858b6ec5b2521e5b298966785151f8a4
+                b74a0f1d79f20573cf04f93f5ee000d79e0a85e28949fba2ab1
+                c638cfbdd98d83c65425de98fc9754392f10e1df43026a832a7
+                d6d915efeaa30628614f5cab1c9423e6dcf2d29766b323a9a95
+                477aac10cf94fa7f707935cf2ecf04b9cf6884de652e8aa2ac9
+                bda1726028a6a2
+
+   Decaps: ct_T is not on the curve
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47304e50aa9e5db703f5
+                1cd66c6e14bae9466daaa848a7645875f3d989975e7d2dba6a3
+                38a392450708e1b95bb87c6d72ceddbf9895e820e9cccab58a9
+                62a6f769787
+
+   Decaps: ct_T has X coordinate >= p
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47304ffffffff0000000
+                1000000000000000000000000ffffffffffffffffffffffff66
+                485c780e2f83d72433bd5d84a06bb6541c2af31dae871728bf8
+                56a174f93f4
+
+   Decaps: ct_T has first byte 0x02
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47302e50aa9e5db703f5
+                1cd66c6e14bae9466daaa848a7645875f3d989975e7d2dba6a3
+                38a392450708e1b95bb87c6d72ceddbf9895e820e9cccab58a9
+                62a6f769786
+
+   Decaps: ct_T is all zero
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47300000000000000000
+                000000000000000000000000000000000000000000000000000
+                000000000000000000000000000000000000000000000000000
+                00000000000
+
+   Encaps: all four candidate scalars are rejected
+
+   encapsulation_key = d036526bb854ebcc0cc3d116f0c6c36d844a5971c965
+                       e85c71a6c712a64dfc451e9d3023c9a7bf5d7985b6bb
+                       69c456a45443b3cc8137d61902d1c95b7ec7a7fa2a00
+                       294930a0441a83da9f0c04a79977b679f77e5768c70f
+                       64976d003daf5834aed0b62490b65105832ceb433102
+                       2f59a88eadf856eb7a36643c21989740c3f85661317d
+                       f704589e86079da02f1a9560c07980266296acc67423
+                       21676ea08106919e69cc4e41389d01c307a2f5175a49
+                       ca66c3be03b1cc88acca58ca9535b91d8993a7c8c221
+                       91a71ffc299b01a963d206c0250bb624961521a86145
+                       695a74f916fe194675c8c593380ecd8b559a8c82c222
+                       7c995448fc282ad084ba38a05a74b40a82c138507c85
+                       7e2c89fb01a35f1a0efc0a299ffb3d0efb1dab01a78c
+                       74327ea9c5b8a3af80100c8da52c96055fd3c555ea34
+                       2a4d9b6cd2126fa5200f3231294d6a0cffe0854108ab
+                       4626b8eb7433a7fa25a2b7b1918bb868e7b0cc4518d1
+                       f692c920a27a342ce4960f4440c33621053b21c39275
+                       5de3cca43dd13e4e0c6d943057d9a931938c72aed896
+                       5b289e6684a91da2c823e47353d37c00a7486e1cc113
+                       ea413f26278a2c9cb37c7b52e76a507125d0a30767cc
+                       9a98eb646be2303963b9762851293169638c1693a532
+                       4b7b0efec68e8659bd917ab7fb305b7c918e463723e0
+                       b8a0c911b38bb7cd493097d39c9b4dc7c70746753f56
+                       c1ebf4273dec35aa9abf03624ab69aa7bc034d533b81
+                       bf188abcbcb1e1bc1643441bb2d070cd772b0731b0b5
+                       b89e83565531595ca8623781faba98835d78841f2ed5
+                       0d17b04d94aa6eca32cd4d93366f69413ef57ae96ca8
+                       850c4d47ca0b1afc2e07727e768148d87b5d5bd47709
+                       2b7f6136273cfb90598a730921af61f22dff2333130a
+                       c95c0304b271232cb945ac8a6fd45490847253d97339
+                       53b146cf837b40ac7f39ea104766b316590a657ac200
+                       03a20e108bab9b900690699eac88d9043773aa459df7
+                       40faab29fd2865a786743582916e782351f64ee7a604
+                       c153a26272171010cbc669c053fc7deb8c7785c166e9
+                       bc9b5071574be0a2e2c620f3c275eb9996117bcd38e0
+                       5060404e37867781d22e9a28308d739936b410b56809
+                       3224adceb5cda2f01e0d7c770fb37ac227153f0c6d72
+                       eb5458260c45374f4ee852cb70018fcb8ba8728926f1
+                       6eb312b65ca8cd79fbc3207c1b1923b82c337562c15f
+                       2a4a130b1811162677da853b300a175183120023aea0
+                       7b4182275af117390a13c8609513568baa763307d825
+                       aaae64186c37a68790786c262645ca43bdfcb152dcbb
+                       068704687b0565dbc20cd7023794964584a1828b4d3f
+                       da8202286f316b108c91cdd816813b719a207435b859
+                       521077979f1cab0db814618093bee1b6a5013f0a1218
+                       1ab64f7f7bc3e14c145bea5da45349c3b14a91fa7760
+                       31c1d3b32d7292a9f368b565523df996327c14931ba0
+                       090e454377c082d6f126c529731d249dfb42a41dfba0
+                       4e767534129da4324ca4d8876f2c9f8892538948674a
+                       fabd63d86749bb68f6e681f30933b797ccc5378dcc33
+                       8c9cd301bd13c02ba324a440b538a4166939ce9f3c0f
+                       bed47dca15a33a87753e1c390bbcaa8f2485b56900aa
+                       06b783177cf2603b68bb73f362ae3fb7751c292eb071
+                       5d6bd4471171fd7728ade70a28099d1b1c7f04adb7d5
+                       d2643c18c0f7d57eaccf22fd6247d3a1dcd9fb4c6373
+                       0e3470eca412662233c2ed938b7ff90ce52cfbd0e7c3
+                       dea7c2d437f3d3a3753175f63274b2d4a7
+   randomness = 6232b0f7fd849342ed11bf6debd5b1ae725a8f299d0565c36c3
+                d12d81b7e268f00000000000000000000000000000000000000
+                00000000000000000000000000ffffffff00000000fffffffff
+                fffffffbce6faada7179e84f3b9cac2fc632551ffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffffffffff
+                fffffffff00000000ffffffffffffffffbce6faada7179e84f3
+                b9cac2fc632551
+
+C.2.  MLKEM768-X25519
+
+   Encaps: ek_T has u of order 8 (first value)
+
+   encapsulation_key = d036526bb854ebcc0cc3d116f0c6c36d844a5971c965
+                       e85c71a6c712a64dfc451e9d3023c9a7bf5d7985b6bb
+                       69c456a45443b3cc8137d61902d1c95b7ec7a7fa2a00
+                       294930a0441a83da9f0c04a79977b679f77e5768c70f
+                       64976d003daf5834aed0b62490b65105832ceb433102
+                       2f59a88eadf856eb7a36643c21989740c3f85661317d
+                       f704589e86079da02f1a9560c07980266296acc67423
+                       21676ea08106919e69cc4e41389d01c307a2f5175a49
+                       ca66c3be03b1cc88acca58ca9535b91d8993a7c8c221
+                       91a71ffc299b01a963d206c0250bb624961521a86145
+                       695a74f916fe194675c8c593380ecd8b559a8c82c222
+                       7c995448fc282ad084ba38a05a74b40a82c138507c85
+                       7e2c89fb01a35f1a0efc0a299ffb3d0efb1dab01a78c
+                       74327ea9c5b8a3af80100c8da52c96055fd3c555ea34
+                       2a4d9b6cd2126fa5200f3231294d6a0cffe0854108ab
+                       4626b8eb7433a7fa25a2b7b1918bb868e7b0cc4518d1
+                       f692c920a27a342ce4960f4440c33621053b21c39275
+                       5de3cca43dd13e4e0c6d943057d9a931938c72aed896
+                       5b289e6684a91da2c823e47353d37c00a7486e1cc113
+                       ea413f26278a2c9cb37c7b52e76a507125d0a30767cc
+                       9a98eb646be2303963b9762851293169638c1693a532
+                       4b7b0efec68e8659bd917ab7fb305b7c918e463723e0
+                       b8a0c911b38bb7cd493097d39c9b4dc7c70746753f56
+                       c1ebf4273dec35aa9abf03624ab69aa7bc034d533b81
+                       bf188abcbcb1e1bc1643441bb2d070cd772b0731b0b5
+                       b89e83565531595ca8623781faba98835d78841f2ed5
+                       0d17b04d94aa6eca32cd4d93366f69413ef57ae96ca8
+                       850c4d47ca0b1afc2e07727e768148d87b5d5bd47709
+                       2b7f6136273cfb90598a730921af61f22dff2333130a
+                       c95c0304b271232cb945ac8a6fd45490847253d97339
+                       53b146cf837b40ac7f39ea104766b316590a657ac200
+                       03a20e108bab9b900690699eac88d9043773aa459df7
+                       40faab29fd2865a786743582916e782351f64ee7a604
+                       c153a26272171010cbc669c053fc7deb8c7785c166e9
+                       bc9b5071574be0a2e2c620f3c275eb9996117bcd38e0
+                       5060404e37867781d22e9a28308d739936b410b56809
+                       3224adceb5cda2f01e0d7c770fb37ac227153f0c6d72
+                       eb5458260c45374f4ee852cb70018fcb8ba8728926f1
+                       6eb312b65ca8cd79fbc3207c1b1923b82c337562c15f
+                       2a4a130b1811162677da853b300a175183120023aea0
+                       7b4182275af117390a13c8609513568baa763307d825
+                       aaae64186c37a68790786c262645ca43bdfcb152dcbb
+                       068704687b0565dbc20cd7023794964584a1828b4d3f
+                       da8202286f316b108c91cdd816813b719a207435b859
+                       521077979f1cab0db814618093bee1b6a5013f0a1218
+                       1ab64f7f7bc3e14c145bea5da45349c3b14a91fa7760
+                       31c1d3b32d7292a9f368b565523df996327c14931ba0
+                       090e454377c082d6f126c529731d249dfb42a41dfba0
+                       4e767534129da4324ca4d8876f2c9f8892538948674a
+                       fabd63d86749bb68f6e681f30933b797ccc5378dcc33
+                       8c9cd301bd13c02ba324a440b538a4166939ce9f3c0f
+                       bed47dca15a33a87753e1c390bbcaa8f2485b56900aa
+                       06b783177cf2603b68bb73f362ae3fb7751c292eb071
+                       5d6bd4471171fd7728ade70a28099d1b1c7fe0eb7a7c
+                       3b41b8ae1656e3faf19fc46ada098deb9c32b1fd8662
+                       05165f49b800
+   randomness = 6232b0f7fd849342ed11bf6debd5b1ae725a8f299d0565c36c3
+                d12d81b7e268f2bf98b858b6ec5b2521e5b298966785151f8a4
+                b74a0f1d79f20573cf04f93f5e
+
+   Decaps: ct_T has u = 0
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47300000000000000000
+                00000000000000000000000000000000000000000000000
+
+   Decaps: ct_T has u = 1
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47301000000000000000
+                00000000000000000000000000000000000000000000000
+
+   Decaps: ct_T has u of order 8 (first value)
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473e0eb7a7c3b41b8ae1
+                656e3faf19fc46ada098deb9c32b1fd866205165f49b800
+
+   Decaps: ct_T has u of order 8 (second value)
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b4735f9c95bca3508c24b
+                1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157
+
+   Decaps: ct_T has u = p - 1
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473ecfffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffff7f
+
+   Decaps: ct_T has u = p
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473edfffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffff7f
+
+   Decaps: ct_T has u = p + 1
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473eefffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffff7f
+
+   Decaps: ct_T has u = 0, top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47300000000000000000
+                00000000000000000000000000000000000000000000080
+
+   Decaps: ct_T has u = 1, top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b47301000000000000000
+                00000000000000000000000000000000000000000000080
+
+   Decaps: ct_T has u of order 8 (first value), top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473e0eb7a7c3b41b8ae1
+                656e3faf19fc46ada098deb9c32b1fd866205165f49b880
+
+   Decaps: ct_T has u of order 8 (second value), top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b4735f9c95bca3508c24b
+                1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f11d7
+
+   Decaps: ct_T has u = p - 1, top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473ecfffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffffff
+
+   Decaps: ct_T has u = p, top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473edfffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffffff
+
+   Decaps: ct_T has u = p + 1, top bit set
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = c6590a652857783f3eb8c8cb756403711f261b6b663b5a524d3
+                33a541808ba4e5f21f7e44685ae1a713cda8cf0a0ec055da675
+                5ab76c91ba363dff2f1c5f960bf89b5196e0051876ed0b3c6f7
+                fba434c3de2103c06f8af243344fb9a8bd3be302e03b0084b82
+                fd312ee932614abac0a631a60bab62f4c104cdeb9ae3d0a9de7
+                9031f10cf7aadead42570da15e3038d47edcc95db7aba1fdca5
+                51ff9052247e30882e2b44c68e81e72ee6fa381f108d54da817
+                d6971cc69c260de3b92539f1950d5bf8f70d0336d46254cc96d
+                aa456f0d6a5668d215522d3b1bade029ad4d105e598f81140c7
+                28a442d8af2350ebb5c98fd5f3fbbd17951f106e8017f492a4d
+                9e099559b496abde6bf8a49d9610dcbc87530424ebaaaf68f00
+                c244c5ce05cd7c6836f30ab426f746fd8c07b6e38fdd5c0fc79
+                a7d6c7e2c805f01ede194ef30adc908e0434c11f065da328460
+                83f6af89b2fdbfce69fb306fd9649643bdae5e830acc823dfaf
+                9be037dd224494d9fd2c42e5189d0d5d0c2448eb111a614ae79
+                16140d543d34a50473a5d31c6fe0dc7d1eddc7174b5203836f5
+                14eef1085e0bbd1ce47395f687d3158c2ec4a095f9a84a52d12
+                8ba99a89fc23ed98066a6c269a4219f84acbabf6c453d36bfa7
+                89644a7a3e7812f3e8c789936c32259c741dbfa8b6b7acf4fe4
+                af2c07703a969de029f293439cfbf7029eb6bd82008dd1344fc
+                9dd8ace64864f0f1a563f0a5587e654f84f6774e1b240518033
+                f5772955bc43f1860d01509805bcf020a78c25a93f65b2fa5d6
+                f85424903f92a5391518d4d7c7a2c494607457e8babf9cc61e7
+                472a3b55da4a703b59cd26121153825df5178c29e886be6448a
+                51905c2ed3accfc47b9d99df1e67ba1abaacf5e0639cdf09d48
+                39dc5fe4d395e971c8e45d4eef91124d670b94ab6ec26ecc0c7
+                e461b4220431d2c41b0b8735c371e37a504b8b3e4a27648251a
+                d44585e3623e4d79024aea0433cb33c114c6c9a27d74c267003
+                317051821160c2116f2086aafe79f9ab2dc0df3f13ac3b8b967
+                9f9bca889c28c4da6cebd8ebebcf208d5065df82b9c79ccceef
+                ae52a0ff91be760f6cddb29b04b8456c61e9fc2081d885388d1
+                75c9b59b0455c158413b1d4bf09738b6a77b925e420cef74c4d
+                057c3f84fa9770096f8f157b9dce71df0727bd3e51cd9367151
+                095d6f6ccc11181ba11773e1669ccba00fdb51c63d34a8bd240
+                a78f67fed4e9b05073f0fa7fdef0c4b445b60a5a594794a99c4
+                f6dccf6968e5719fb9244b8e3beca3059105ad87ee2dbc291e2
+                a456c6a4f81ab1b4c0096431d56fef75f861c191bca29e9231c
+                12debe9c52c38f9acfe194c7284a60dfba5f8ff7fd21c8fc43b
+                bc8aba129e2e31237c260818a6a5ba55f2507c0065ac1318acf
+                132461b019d3119d1a72552dc068d586bd759207f62979cf45a
+                cf0fff4aa7b1e04e0c9377a3b20429b6252c34f2f2b16f110ab
+                c12c09261d0baa0a05fae5c2c8d452d235b5cf819c98cb7a6ff
+                7dfd946b818121abbeacd31d44be66b473eefffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffffffffff
+
+C.3.  MLKEM1024-P384
+
+   Encaps: ek_T is not on the curve
+
+   encapsulation_key = f32ac060c35fb9f2a64302455c5978013bc8550c0fc7
+                       209cfa43217506831f35babf77016f25bfc10b8d97fb
+                       4b3a7023e7093d085241fbd35ea15897d38c390a1682
+                       f5328fcfc3292f71a322048887b398b1ac4b367c36fa
+                       e56960d2a85a7a6ae8a924603c227fe54eb0b10a6b33
+                       3f7e8c2dc6f48c66b37b64e262c803758ef7870eb587
+                       ab1aca7d121025d49d05317a7231258319bd03b79085
+                       12027d3332bf76a2cb12b3c9028877b485c2a4a45406
+                       4d22399e6af36c4d8a54973275160367563a2fb31946
+                       b046630d631e60d425d651311e11cf0d9a465bb567e6
+                       f0306268b293948521f44f10d88b6a819440526037e4
+                       8d6ce684c894bab5698eb9f725fe141c882315106139
+                       7f73ada9273bd2c062ba99cf77ec00e8aa7232483d43
+                       b7b4e574a11e77946ef13e1f1830746c9e2922aaba86
+                       ae080c17f85a4d02d06474e525b886af49404fa39c31
+                       95ebc51c537ecc91a5ff489c36914b62f44f4271899f
+                       692b3a7090216b56c65b0b7719b44fdb84f4ec2d25f4
+                       39152438a4b2038c3545f492793af339ef78211d44b8
+                       353192dc85112bfcbd9acac7438240fbd445a25bcbbe
+                       b48ccfd952022332659098ae43c557db0d3216360712
+                       63251727b52aceb3892069bc9bdb3b2d766b5e03b866
+                       da516f8ab06d2c567862ac0649d180f7d82707614cc8
+                       6361ead81fef348d5ec5ae92714f00f91c1fea08bd71
+                       2098f42f7ac15616b822b64a7ab094497a24a9c93b69
+                       93717a37246d3f303f20abca3cc89c191c2a69f1c73a
+                       e27787ba43edc419ae72a510483bb86689eecc190e83
+                       8e61d8b9d380453432675a4965c9fb54933c8e41e175
+                       eb88806886899342a902911c48478738323f1f9a42c4
+                       808d89767ef8027c72f6967ed9c83446783e88c1127a
+                       32c093a1dc138fcc029b87615c74ab4b4f72479ff5bb
+                       90c83eb7fc4cb15b9f1f4c08126a7632f754da101a35
+                       fc7d2bb2c5bde938aaf3c21b3a4e0b096ee27215d144
+                       a5a120590381865ad297772c36e2738116f693a1811c
+                       8b425ae04207563b4593d06945030ea2f4c72b21a930
+                       7150b42580e7e79e17782a39eb435422629db64e35c0
+                       a79dd08024bcb8b9aa22e9cb047ddc449cf503278068
+                       78606dd0e4b2b70064cfc7414ec82f3689c35ce91f46
+                       839a6d915043555113834db2bc2aa5e79b19e6180924
+                       2ec83b247139598c81ce5f172274a3729ec4a37d101f
+                       3ae03e784aa7f8030a5ae0808983b4e979565af3af63
+                       c61fa1c7a84f55ae2702cef2c389f9562f16c0ac07d8
+                       cc5eb74ebd47bf2ba95dec3c05eb35cc2760c312a732
+                       05a9a1c8ecc00d25a314b68b0a8c5b0e12c0c6bacdea
+                       71ce37172267dcaf9fbc983f170559d514f0993d3850
+                       3d8712449810617eb7bbb4bc472a519759f33911fc2f
+                       1e7b83c95c0974497fa954688bbc3420b1c48361ba9c
+                       d23e195863617c9affa4207738ad0940ca5b78a1d449
+                       54f0187b5200052a2b6028038433eaa3c7899225b4b5
+                       c3e04f59b7bc720ac8f0fc8fb379c830509c7fe0b55d
+                       f5c1c975cc4e727cedd8a02803719b712fa866a22337
+                       b8233378233482d4dc1bbaf6a040ec5f3e0b5210330e
+                       4169ac0314bee77b09c07490f0eaa48cc732f5bb5321
+                       b69c353381a3bb6f34d75581d9bc1b602fc07a1f815c
+                       bf6f609669c60dfb16bb6ecaaf237a90d540205b3945
+                       6a15715e646fe1e45d17b35c72d9a26e96712c22782a
+                       76296c1067a34b0734c688b9042f8a632abf6aaffaf5
+                       82fc4a1504f80d6560392cf04a3470c6a57110d77790
+                       4218b15a67843001589d005f911b82523b501ff570cb
+                       5a7d06d56972e41e4c935401dbb6ef88285acaa0c0f0
+                       bb5f3118bcb0c202576f15d07d32d78ac4aa848d3762
+                       53e2a1be0490db0a9281a67d443499fae33ad99b889d
+                       5373fbe442a33a9eb2132119697e04ec815510698261
+                       29a173623fb2ce53c15e4f451d7fda1b75609b7c9961
+                       f4e95444a9ad259577d840ae345c9614c1327b8600fc
+                       5abf56e9b792a56cdb79a8ae569b97a78f91f3ab1ce8
+                       331f38ab6256ce571b5cc88247fb147cc3495025d04c
+                       d51070c34a06d43c3a0e73c70bb395bfc10f91c5caaa
+                       c2809a6a8cc41532416c3d356b9e791a9a7a75a1a61a
+                       2bbba3cf564b67f4639b633574f6f50634909a132034
+                       9e88461844305091332bab01ce9a49efa397add27a48
+                       18150ee9dde454dbfe78e68fbe4c801599a2c609af31
+                       c6a5d942240c043350441d459768084d4d70655d6764
+                       3422adf090867203a24437c7ae5785b52217c30135a0
+                       8f8bb5a6ca42cd8df64c8a873bf844f89b33475dadcc
+                       7a65ba93c3f064ac2059ed836197c5cae8978c9fbfaa
+                       6a2ec670019bbe612e8e309639de13
+   randomness = 6232b0f7fd849342ed11bf6debd5b1ae725a8f299d0565c36c3
+                d12d81b7e268f2bf98b858b6ec5b2521e5b298966785151f8a4
+                b74a0f1d79f20573cf04f93f5ee000d79e0a85e28949fba2ab1
+                c638cfb
+
+   Decaps: ct_T is not on the curve
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = 100b8ebd4b617a20e795f472f2b7cbe9bedd3fe507b8b1a6456
+                afb694f29422aec992a2af072e94b14228864d6a6c6a591edc8
+                14a4c02a19c22cdc2bfc07e73a649e95cc57f5bedf584f05607
+                3a4e4d37348f0713dbcdcad9e169918e8509064d42c0da84faf
+                c9c6caabfbfc4d66bf082c62b8a321e60881f3da802b2708f86
+                dd87ee75cbea7ebc661b363612e0cb1b45d0ad3c3eb1d75f58b
+                8617a12721986acf4bd2f327d3cbba46ae8daa93876eabb8fa3
+                803fac359a22efb06bfb871b4932e8e6a4e0a7019d7119d0931
+                b22e9b0f3c105f24678d46e50607e0456dcb8ddf8f5676fb901
+                ded0a53d90d9c331259849446e30f266a6e8320215b1f95607e
+                4d44c9dcae7a6eaf10ef422c8dfd72f77d91d23a6a87564d159
+                04fd0b9b8a2fb25f0a2d451ff68ed74ed54c798da8123baf8df
+                e123018fdb99adaf385170729bf9b2fe1055efdeb70d1991874
+                8b6f5f2ae9a0dbf6b2563426c20bf6656f85d028637addec88f
+                54e259dbe4677188735b244d888c6851e5e5a1bcf53c70cafa4
+                d2c2e4d49762e46f8f2517227f83b572586dd4e655902a7f3cd
+                10bf8f6d9c56176c85c23501cff2f1e46527eaf91d4a797d7bb
+                fde1ec59a1f9334c26954a4f3767b06bd73afa214c246ab16e7
+                efd8ecd67a382db833c5fb9e2880a6c475598609c5f99121f80
+                eede097fe30aa887c0da4332aa6e64cf71d23e09735a19d353e
+                22a18f849599b15f29afd59d70b48b6fca3624c609fc8480a14
+                7c4ae7321154f36c0f466d16ce6ad24c9764a2a867f0f475725
+                2fb88ad08ec37f30c92fb9c76712cf999b4d8cc242dd0cb2c2a
+                b06d6d0eae1990d20776fa611b70008d2c913cbe41365a13cb5
+                8f2b003e2abbec14875b9b919b92d7a08ab36662e10060f1b90
+                a7e0c016a639c88581689027962cc0fd6289cd0a2d999d83002
+                6bf75fedbc6718f9da413b7e4dc094f514485d7a8c959b5d9e7
+                9003163736a8a2ce5081e9feba38436e37f2133a8301319dec6
+                c8f2101f52f1795a2b2171dc5c702a97de8ffce1cd6d8d3dc3e
+                69c4723fa52ef1ebd102ea348f085d59bd8a18265ca27e79f8b
+                1112fcb22bfe7bc876ab343080c2b4663ab100f4c4315995cf5
+                01f5058bbcb4ee066ee3a5d64db32def0281cfc8d1b5b7b54c8
+                06e406fd5658d5d0846ae4424074e28e92786f5b06c04cb2835
+                272ee4654d76dd11e46f741154b4d1ca9c8df1ce975f8cc424e
+                2ebb1fd96fbb28ac4637e3d7b8bf1b3cc272bd61b1e2d5048e6
+                926b18f52bb1e054b896669f34287c6fba831ded4e9ee9debce
+                d2de0d6625058c90247ea3a7e36c3d93f39c2475e29dbd39fdc
+                f261de88811002ff30b6d5509a5ebe275261c6df3d7a0a64507
+                23d198f5a147c856465926ca5537c369ce47446f464758debd6
+                1a1283dc1d8a9184216040237dfa984594bd6ee64155f763bb8
+                dc66383b0f46dfa4bf5a06dafb2b55ba13e5af8ed70bb575e2a
+                ebc9ee67d6efb3378687ca71d3289dc584da03eb075541df7c3
+                9e2b521e430b8b0b38ac88cf1cb3f7ea6468de5edb3e105564c
+                0e6348a3b5f7a32481fa3dcdfc3f894a416d8db19c86662bb7a
+                3fe273eea5b96f36c12c919ea4aeab36d53f172b61872585131
+                cf1620b6ff3630289246ab4817c3804e820c20a4e95387b48dd
+                3439c451da7229962aa96418e585b991e62bf4980cb67ed821e
+                81f86f04d7e4564ff43cc0722739c9f2297cf84a3e81ae4f09e
+                fc8fc24d743ddda55203e0394cac8bc51da1a10a4bf2075c718
+                67a810ca935e3f4fac89275e44cb973823832914f6e8c69a226
+                4eb8dd1202f8d1bac781c3e61a7181dddfd519e2bda66a98b4f
+                d0f414579bcb62f7f88233f9c1ee06a93da306ad9f1610cf033
+                490dd95a22c8b91fee2aa1a10cf0eef808db6cd5ee4742879bd
+                acc9792129ca575af6cc3d3588b87dc2c230acbfd2cc117561f
+                b64aac26d1618e21267cf95887626fa83786175dbf7a834185f
+                280959e9803ddde0c226122cf5065280ee1e077fc40b9c989f8
+                86be6c9dd9b5884cb55bf3027d69c8df5abb4dc37090f2f4ef7
+                8ab4ab4266eb6a63dac3ee5c82b60be4be8492bde7a61cd130d
+                e3113942a9abbc6f075323014d322271122eb2e67740255a494
+                4c0a282f05b22aaf51e389a32c8b0d1cb4c70c6beb05c5253b4
+                9d47ce14f9f01845c8c1d1fe32f2545a77a4f10b67c2f0dec61
+                94ae41ff80bff3ad6676e8163040896e56ea3fc34a8ccd09a93
+                26f5dbd4cb8502bb8c0a0b8853d7ebcb45a7884f57073c5afa7
+                6550e120f276ef967a01bf55523621d1e9776be6025379a991b
+                b6dde482c9721eb13fe77518323de4f2e37b7ac2909228255c7
+                31ea7b3c7d81fa3
+
+   Decaps: ct_T has X coordinate >= p
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = 100b8ebd4b617a20e795f472f2b7cbe9bedd3fe507b8b1a6456
+                afb694f29422aec992a2af072e94b14228864d6a6c6a591edc8
+                14a4c02a19c22cdc2bfc07e73a649e95cc57f5bedf584f05607
+                3a4e4d37348f0713dbcdcad9e169918e8509064d42c0da84faf
+                c9c6caabfbfc4d66bf082c62b8a321e60881f3da802b2708f86
+                dd87ee75cbea7ebc661b363612e0cb1b45d0ad3c3eb1d75f58b
+                8617a12721986acf4bd2f327d3cbba46ae8daa93876eabb8fa3
+                803fac359a22efb06bfb871b4932e8e6a4e0a7019d7119d0931
+                b22e9b0f3c105f24678d46e50607e0456dcb8ddf8f5676fb901
+                ded0a53d90d9c331259849446e30f266a6e8320215b1f95607e
+                4d44c9dcae7a6eaf10ef422c8dfd72f77d91d23a6a87564d159
+                04fd0b9b8a2fb25f0a2d451ff68ed74ed54c798da8123baf8df
+                e123018fdb99adaf385170729bf9b2fe1055efdeb70d1991874
+                8b6f5f2ae9a0dbf6b2563426c20bf6656f85d028637addec88f
+                54e259dbe4677188735b244d888c6851e5e5a1bcf53c70cafa4
+                d2c2e4d49762e46f8f2517227f83b572586dd4e655902a7f3cd
+                10bf8f6d9c56176c85c23501cff2f1e46527eaf91d4a797d7bb
+                fde1ec59a1f9334c26954a4f3767b06bd73afa214c246ab16e7
+                efd8ecd67a382db833c5fb9e2880a6c475598609c5f99121f80
+                eede097fe30aa887c0da4332aa6e64cf71d23e09735a19d353e
+                22a18f849599b15f29afd59d70b48b6fca3624c609fc8480a14
+                7c4ae7321154f36c0f466d16ce6ad24c9764a2a867f0f475725
+                2fb88ad08ec37f30c92fb9c76712cf999b4d8cc242dd0cb2c2a
+                b06d6d0eae1990d20776fa611b70008d2c913cbe41365a13cb5
+                8f2b003e2abbec14875b9b919b92d7a08ab36662e10060f1b90
+                a7e0c016a639c88581689027962cc0fd6289cd0a2d999d83002
+                6bf75fedbc6718f9da413b7e4dc094f514485d7a8c959b5d9e7
+                9003163736a8a2ce5081e9feba38436e37f2133a8301319dec6
+                c8f2101f52f1795a2b2171dc5c702a97de8ffce1cd6d8d3dc3e
+                69c4723fa52ef1ebd102ea348f085d59bd8a18265ca27e79f8b
+                1112fcb22bfe7bc876ab343080c2b4663ab100f4c4315995cf5
+                01f5058bbcb4ee066ee3a5d64db32def0281cfc8d1b5b7b54c8
+                06e406fd5658d5d0846ae4424074e28e92786f5b06c04cb2835
+                272ee4654d76dd11e46f741154b4d1ca9c8df1ce975f8cc424e
+                2ebb1fd96fbb28ac4637e3d7b8bf1b3cc272bd61b1e2d5048e6
+                926b18f52bb1e054b896669f34287c6fba831ded4e9ee9debce
+                d2de0d6625058c90247ea3a7e36c3d93f39c2475e29dbd39fdc
+                f261de88811002ff30b6d5509a5ebe275261c6df3d7a0a64507
+                23d198f5a147c856465926ca5537c369ce47446f464758debd6
+                1a1283dc1d8a9184216040237dfa984594bd6ee64155f763bb8
+                dc66383b0f46dfa4bf5a06dafb2b55ba13e5af8ed70bb575e2a
+                ebc9ee67d6efb3378687ca71d3289dc584da03eb075541df7c3
+                9e2b521e430b8b0b38ac88cf1cb3f7ea6468de5edb3e105564c
+                0e6348a3b5f7a32481fa3dcdfc3f894a416d8db19c86662bb7a
+                3fe273eea5b96f36c12c919ea4aeab36d53f172b61872585131
+                cf1620b6ff3630289246ab4817c3804e820c20a4e95387b48dd
+                3439c451da7229962aa96418e585b991e62bf4980cb67ed821e
+                81f86f04d7e4564ff43cc0722739c9f2297cf84a3e81ae4f09e
+                fc8fc24d743ddda55203e0394cac8bc51da1a10a4bf2075c718
+                67a810ca935e3f4fac89275e44cb973823832914f6e8c69a226
+                4eb8dd1202f8d1bac781c3e61a7181dddfd519e2bda66a98b4f
+                d0f414579bcb62f7f88233f9c1ee06a93da306ad9f1610cf033
+                490dd95a22c8b91fee2aa1a10cf0eef808db6cd5ee4742879bd
+                acc9792129ca575af6cc3d3588b87dc2c230acbfd2cc117561f
+                b64aac26d1618e21267cf95887626fa83786175dbf7a834185f
+                280959e9803ddde0c226122cf5065280ee1e077fc40b9c989f8
+                86be6c9dd9b5884cb55bf3027d69c8df5abb4dc37090f2f4ef7
+                8ab4ab4266eb6a63dac3ee5c82b60be4be8492bde7a61cd130d
+                e3113942a9abbc6f075323014d322271122eb2e67740255a494
+                4c0a282f05b22aaf51e389a32c8b0d1cb4c70c6beb05c5253b4
+                9d47ce14f9f01845c8c1d1fe32f2545a77a4f10b67c2f0dec61
+                94ae41ff80bff3ad6676e816304ffffffffffffffffffffffff
+                fffffffffffffffffffffffffffffffffffffffeffffffff000
+                0000000000000ffffffff3cf99ef04f51a5ea630ba3f9f960dd
+                593a14c9be39fd2bd215d3b4b08aaaf86bbf927f2c46e52ab06
+                fb742b8850e521e
+
+   Decaps: ct_T has first byte 0x02
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = 100b8ebd4b617a20e795f472f2b7cbe9bedd3fe507b8b1a6456
+                afb694f29422aec992a2af072e94b14228864d6a6c6a591edc8
+                14a4c02a19c22cdc2bfc07e73a649e95cc57f5bedf584f05607
+                3a4e4d37348f0713dbcdcad9e169918e8509064d42c0da84faf
+                c9c6caabfbfc4d66bf082c62b8a321e60881f3da802b2708f86
+                dd87ee75cbea7ebc661b363612e0cb1b45d0ad3c3eb1d75f58b
+                8617a12721986acf4bd2f327d3cbba46ae8daa93876eabb8fa3
+                803fac359a22efb06bfb871b4932e8e6a4e0a7019d7119d0931
+                b22e9b0f3c105f24678d46e50607e0456dcb8ddf8f5676fb901
+                ded0a53d90d9c331259849446e30f266a6e8320215b1f95607e
+                4d44c9dcae7a6eaf10ef422c8dfd72f77d91d23a6a87564d159
+                04fd0b9b8a2fb25f0a2d451ff68ed74ed54c798da8123baf8df
+                e123018fdb99adaf385170729bf9b2fe1055efdeb70d1991874
+                8b6f5f2ae9a0dbf6b2563426c20bf6656f85d028637addec88f
+                54e259dbe4677188735b244d888c6851e5e5a1bcf53c70cafa4
+                d2c2e4d49762e46f8f2517227f83b572586dd4e655902a7f3cd
+                10bf8f6d9c56176c85c23501cff2f1e46527eaf91d4a797d7bb
+                fde1ec59a1f9334c26954a4f3767b06bd73afa214c246ab16e7
+                efd8ecd67a382db833c5fb9e2880a6c475598609c5f99121f80
+                eede097fe30aa887c0da4332aa6e64cf71d23e09735a19d353e
+                22a18f849599b15f29afd59d70b48b6fca3624c609fc8480a14
+                7c4ae7321154f36c0f466d16ce6ad24c9764a2a867f0f475725
+                2fb88ad08ec37f30c92fb9c76712cf999b4d8cc242dd0cb2c2a
+                b06d6d0eae1990d20776fa611b70008d2c913cbe41365a13cb5
+                8f2b003e2abbec14875b9b919b92d7a08ab36662e10060f1b90
+                a7e0c016a639c88581689027962cc0fd6289cd0a2d999d83002
+                6bf75fedbc6718f9da413b7e4dc094f514485d7a8c959b5d9e7
+                9003163736a8a2ce5081e9feba38436e37f2133a8301319dec6
+                c8f2101f52f1795a2b2171dc5c702a97de8ffce1cd6d8d3dc3e
+                69c4723fa52ef1ebd102ea348f085d59bd8a18265ca27e79f8b
+                1112fcb22bfe7bc876ab343080c2b4663ab100f4c4315995cf5
+                01f5058bbcb4ee066ee3a5d64db32def0281cfc8d1b5b7b54c8
+                06e406fd5658d5d0846ae4424074e28e92786f5b06c04cb2835
+                272ee4654d76dd11e46f741154b4d1ca9c8df1ce975f8cc424e
+                2ebb1fd96fbb28ac4637e3d7b8bf1b3cc272bd61b1e2d5048e6
+                926b18f52bb1e054b896669f34287c6fba831ded4e9ee9debce
+                d2de0d6625058c90247ea3a7e36c3d93f39c2475e29dbd39fdc
+                f261de88811002ff30b6d5509a5ebe275261c6df3d7a0a64507
+                23d198f5a147c856465926ca5537c369ce47446f464758debd6
+                1a1283dc1d8a9184216040237dfa984594bd6ee64155f763bb8
+                dc66383b0f46dfa4bf5a06dafb2b55ba13e5af8ed70bb575e2a
+                ebc9ee67d6efb3378687ca71d3289dc584da03eb075541df7c3
+                9e2b521e430b8b0b38ac88cf1cb3f7ea6468de5edb3e105564c
+                0e6348a3b5f7a32481fa3dcdfc3f894a416d8db19c86662bb7a
+                3fe273eea5b96f36c12c919ea4aeab36d53f172b61872585131
+                cf1620b6ff3630289246ab4817c3804e820c20a4e95387b48dd
+                3439c451da7229962aa96418e585b991e62bf4980cb67ed821e
+                81f86f04d7e4564ff43cc0722739c9f2297cf84a3e81ae4f09e
+                fc8fc24d743ddda55203e0394cac8bc51da1a10a4bf2075c718
+                67a810ca935e3f4fac89275e44cb973823832914f6e8c69a226
+                4eb8dd1202f8d1bac781c3e61a7181dddfd519e2bda66a98b4f
+                d0f414579bcb62f7f88233f9c1ee06a93da306ad9f1610cf033
+                490dd95a22c8b91fee2aa1a10cf0eef808db6cd5ee4742879bd
+                acc9792129ca575af6cc3d3588b87dc2c230acbfd2cc117561f
+                b64aac26d1618e21267cf95887626fa83786175dbf7a834185f
+                280959e9803ddde0c226122cf5065280ee1e077fc40b9c989f8
+                86be6c9dd9b5884cb55bf3027d69c8df5abb4dc37090f2f4ef7
+                8ab4ab4266eb6a63dac3ee5c82b60be4be8492bde7a61cd130d
+                e3113942a9abbc6f075323014d322271122eb2e67740255a494
+                4c0a282f05b22aaf51e389a32c8b0d1cb4c70c6beb05c5253b4
+                9d47ce14f9f01845c8c1d1fe32f2545a77a4f10b67c2f0dec61
+                94ae41ff80bff3ad6676e8163020896e56ea3fc34a8ccd09a93
+                26f5dbd4cb8502bb8c0a0b8853d7ebcb45a7884f57073c5afa7
+                6550e120f276ef967a01bf55523621d1e9776be6025379a991b
+                b6dde482c9721eb13fe77518323de4f2e37b7ac2909228255c7
+                31ea7b3c7d81fa2
+
+   Decaps: ct_T is all zero
+
+   decapsulation_key = 28deb179fc2f515e7a1b144da3d9f362ffc258059992
+                       910022c25e9796019296
+   ciphertext = 100b8ebd4b617a20e795f472f2b7cbe9bedd3fe507b8b1a6456
+                afb694f29422aec992a2af072e94b14228864d6a6c6a591edc8
+                14a4c02a19c22cdc2bfc07e73a649e95cc57f5bedf584f05607
+                3a4e4d37348f0713dbcdcad9e169918e8509064d42c0da84faf
+                c9c6caabfbfc4d66bf082c62b8a321e60881f3da802b2708f86
+                dd87ee75cbea7ebc661b363612e0cb1b45d0ad3c3eb1d75f58b
+                8617a12721986acf4bd2f327d3cbba46ae8daa93876eabb8fa3
+                803fac359a22efb06bfb871b4932e8e6a4e0a7019d7119d0931
+                b22e9b0f3c105f24678d46e50607e0456dcb8ddf8f5676fb901
+                ded0a53d90d9c331259849446e30f266a6e8320215b1f95607e
+                4d44c9dcae7a6eaf10ef422c8dfd72f77d91d23a6a87564d159
+                04fd0b9b8a2fb25f0a2d451ff68ed74ed54c798da8123baf8df
+                e123018fdb99adaf385170729bf9b2fe1055efdeb70d1991874
+                8b6f5f2ae9a0dbf6b2563426c20bf6656f85d028637addec88f
+                54e259dbe4677188735b244d888c6851e5e5a1bcf53c70cafa4
+                d2c2e4d49762e46f8f2517227f83b572586dd4e655902a7f3cd
+                10bf8f6d9c56176c85c23501cff2f1e46527eaf91d4a797d7bb
+                fde1ec59a1f9334c26954a4f3767b06bd73afa214c246ab16e7
+                efd8ecd67a382db833c5fb9e2880a6c475598609c5f99121f80
+                eede097fe30aa887c0da4332aa6e64cf71d23e09735a19d353e
+                22a18f849599b15f29afd59d70b48b6fca3624c609fc8480a14
+                7c4ae7321154f36c0f466d16ce6ad24c9764a2a867f0f475725
+                2fb88ad08ec37f30c92fb9c76712cf999b4d8cc242dd0cb2c2a
+                b06d6d0eae1990d20776fa611b70008d2c913cbe41365a13cb5
+                8f2b003e2abbec14875b9b919b92d7a08ab36662e10060f1b90
+                a7e0c016a639c88581689027962cc0fd6289cd0a2d999d83002
+                6bf75fedbc6718f9da413b7e4dc094f514485d7a8c959b5d9e7
+                9003163736a8a2ce5081e9feba38436e37f2133a8301319dec6
+                c8f2101f52f1795a2b2171dc5c702a97de8ffce1cd6d8d3dc3e
+                69c4723fa52ef1ebd102ea348f085d59bd8a18265ca27e79f8b
+                1112fcb22bfe7bc876ab343080c2b4663ab100f4c4315995cf5
+                01f5058bbcb4ee066ee3a5d64db32def0281cfc8d1b5b7b54c8
+                06e406fd5658d5d0846ae4424074e28e92786f5b06c04cb2835
+                272ee4654d76dd11e46f741154b4d1ca9c8df1ce975f8cc424e
+                2ebb1fd96fbb28ac4637e3d7b8bf1b3cc272bd61b1e2d5048e6
+                926b18f52bb1e054b896669f34287c6fba831ded4e9ee9debce
+                d2de0d6625058c90247ea3a7e36c3d93f39c2475e29dbd39fdc
+                f261de88811002ff30b6d5509a5ebe275261c6df3d7a0a64507
+                23d198f5a147c856465926ca5537c369ce47446f464758debd6
+                1a1283dc1d8a9184216040237dfa984594bd6ee64155f763bb8
+                dc66383b0f46dfa4bf5a06dafb2b55ba13e5af8ed70bb575e2a
+                ebc9ee67d6efb3378687ca71d3289dc584da03eb075541df7c3
+                9e2b521e430b8b0b38ac88cf1cb3f7ea6468de5edb3e105564c
+                0e6348a3b5f7a32481fa3dcdfc3f894a416d8db19c86662bb7a
+                3fe273eea5b96f36c12c919ea4aeab36d53f172b61872585131
+                cf1620b6ff3630289246ab4817c3804e820c20a4e95387b48dd
+                3439c451da7229962aa96418e585b991e62bf4980cb67ed821e
+                81f86f04d7e4564ff43cc0722739c9f2297cf84a3e81ae4f09e
+                fc8fc24d743ddda55203e0394cac8bc51da1a10a4bf2075c718
+                67a810ca935e3f4fac89275e44cb973823832914f6e8c69a226
+                4eb8dd1202f8d1bac781c3e61a7181dddfd519e2bda66a98b4f
+                d0f414579bcb62f7f88233f9c1ee06a93da306ad9f1610cf033
+                490dd95a22c8b91fee2aa1a10cf0eef808db6cd5ee4742879bd
+                acc9792129ca575af6cc3d3588b87dc2c230acbfd2cc117561f
+                b64aac26d1618e21267cf95887626fa83786175dbf7a834185f
+                280959e9803ddde0c226122cf5065280ee1e077fc40b9c989f8
+                86be6c9dd9b5884cb55bf3027d69c8df5abb4dc37090f2f4ef7
+                8ab4ab4266eb6a63dac3ee5c82b60be4be8492bde7a61cd130d
+                e3113942a9abbc6f075323014d322271122eb2e67740255a494
+                4c0a282f05b22aaf51e389a32c8b0d1cb4c70c6beb05c5253b4
+                9d47ce14f9f01845c8c1d1fe32f2545a77a4f10b67c2f0dec61
+                94ae41ff80bff3ad6676e816300000000000000000000000000
+                000000000000000000000000000000000000000000000000000
+                000000000000000000000000000000000000000000000000000
+                000000000000000000000000000000000000000000000000000
+                000000000000000
+
+   Encaps: the only candidate scalar is equal to the group order
+
+   encapsulation_key = f32ac060c35fb9f2a64302455c5978013bc8550c0fc7
+                       209cfa43217506831f35babf77016f25bfc10b8d97fb
+                       4b3a7023e7093d085241fbd35ea15897d38c390a1682
+                       f5328fcfc3292f71a322048887b398b1ac4b367c36fa
+                       e56960d2a85a7a6ae8a924603c227fe54eb0b10a6b33
+                       3f7e8c2dc6f48c66b37b64e262c803758ef7870eb587
+                       ab1aca7d121025d49d05317a7231258319bd03b79085
+                       12027d3332bf76a2cb12b3c9028877b485c2a4a45406
+                       4d22399e6af36c4d8a54973275160367563a2fb31946
+                       b046630d631e60d425d651311e11cf0d9a465bb567e6
+                       f0306268b293948521f44f10d88b6a819440526037e4
+                       8d6ce684c894bab5698eb9f725fe141c882315106139
+                       7f73ada9273bd2c062ba99cf77ec00e8aa7232483d43
+                       b7b4e574a11e77946ef13e1f1830746c9e2922aaba86
+                       ae080c17f85a4d02d06474e525b886af49404fa39c31
+                       95ebc51c537ecc91a5ff489c36914b62f44f4271899f
+                       692b3a7090216b56c65b0b7719b44fdb84f4ec2d25f4
+                       39152438a4b2038c3545f492793af339ef78211d44b8
+                       353192dc85112bfcbd9acac7438240fbd445a25bcbbe
+                       b48ccfd952022332659098ae43c557db0d3216360712
+                       63251727b52aceb3892069bc9bdb3b2d766b5e03b866
+                       da516f8ab06d2c567862ac0649d180f7d82707614cc8
+                       6361ead81fef348d5ec5ae92714f00f91c1fea08bd71
+                       2098f42f7ac15616b822b64a7ab094497a24a9c93b69
+                       93717a37246d3f303f20abca3cc89c191c2a69f1c73a
+                       e27787ba43edc419ae72a510483bb86689eecc190e83
+                       8e61d8b9d380453432675a4965c9fb54933c8e41e175
+                       eb88806886899342a902911c48478738323f1f9a42c4
+                       808d89767ef8027c72f6967ed9c83446783e88c1127a
+                       32c093a1dc138fcc029b87615c74ab4b4f72479ff5bb
+                       90c83eb7fc4cb15b9f1f4c08126a7632f754da101a35
+                       fc7d2bb2c5bde938aaf3c21b3a4e0b096ee27215d144
+                       a5a120590381865ad297772c36e2738116f693a1811c
+                       8b425ae04207563b4593d06945030ea2f4c72b21a930
+                       7150b42580e7e79e17782a39eb435422629db64e35c0
+                       a79dd08024bcb8b9aa22e9cb047ddc449cf503278068
+                       78606dd0e4b2b70064cfc7414ec82f3689c35ce91f46
+                       839a6d915043555113834db2bc2aa5e79b19e6180924
+                       2ec83b247139598c81ce5f172274a3729ec4a37d101f
+                       3ae03e784aa7f8030a5ae0808983b4e979565af3af63
+                       c61fa1c7a84f55ae2702cef2c389f9562f16c0ac07d8
+                       cc5eb74ebd47bf2ba95dec3c05eb35cc2760c312a732
+                       05a9a1c8ecc00d25a314b68b0a8c5b0e12c0c6bacdea
+                       71ce37172267dcaf9fbc983f170559d514f0993d3850
+                       3d8712449810617eb7bbb4bc472a519759f33911fc2f
+                       1e7b83c95c0974497fa954688bbc3420b1c48361ba9c
+                       d23e195863617c9affa4207738ad0940ca5b78a1d449
+                       54f0187b5200052a2b6028038433eaa3c7899225b4b5
+                       c3e04f59b7bc720ac8f0fc8fb379c830509c7fe0b55d
+                       f5c1c975cc4e727cedd8a02803719b712fa866a22337
+                       b8233378233482d4dc1bbaf6a040ec5f3e0b5210330e
+                       4169ac0314bee77b09c07490f0eaa48cc732f5bb5321
+                       b69c353381a3bb6f34d75581d9bc1b602fc07a1f815c
+                       bf6f609669c60dfb16bb6ecaaf237a90d540205b3945
+                       6a15715e646fe1e45d17b35c72d9a26e96712c22782a
+                       76296c1067a34b0734c688b9042f8a632abf6aaffaf5
+                       82fc4a1504f80d6560392cf04a3470c6a57110d77790
+                       4218b15a67843001589d005f911b82523b501ff570cb
+                       5a7d06d56972e41e4c935401dbb6ef88285acaa0c0f0
+                       bb5f3118bcb0c202576f15d07d32d78ac4aa848d3762
+                       53e2a1be0490db0a9281a67d443499fae33ad99b889d
+                       5373fbe442a33a9eb2132119697e04ec815510698261
+                       29a173623fb2ce53c15e4f451d7fda1b75609b7c9961
+                       f4e95444a9ad259577d840ae345c9614c1327b8600fc
+                       5abf56e9b792a56cdb79a8ae569b97a78f91f3ab1ce8
+                       331f38ab6256ce571b5cc88247fb147cc3495025d04c
+                       d51070c34a06d43c3a0e73c70bb395bfc10f91c5caaa
+                       c2809a6a8cc41532416c3d356b9e791a9a7a75a1a61a
+                       2bbba3cf564b67f4639b633574f6f50634909a132034
+                       9e88461844305091332bab01ce9a49efa397add27a48
+                       18150ee9dde454dbfe78e68fbe4c801599a2c609af31
+                       c6a5d942240c043350441d459768084d4d70655d6764
+                       3422adf090867203a24437c7ae5785b52217c30135a0
+                       8f8bb5a6ca42cd8df64c8a873bf844f89b33475dadcc
+                       7a65ba93c3f064ac2059ed836197c5cae8978c9fbfaa
+                       6a2ec670019bbe612e8e309639de12
+   randomness = 6232b0f7fd849342ed11bf6debd5b1ae725a8f299d0565c36c3
+                d12d81b7e268fffffffffffffffffffffffffffffffffffffff
+                ffffffffffc7634d81f4372ddf581a0db248b0a77aecec196ac
+                cc52973
+
+   Encaps: the only candidate scalar is zero
+
+   encapsulation_key = f32ac060c35fb9f2a64302455c5978013bc8550c0fc7
+                       209cfa43217506831f35babf77016f25bfc10b8d97fb
+                       4b3a7023e7093d085241fbd35ea15897d38c390a1682
+                       f5328fcfc3292f71a322048887b398b1ac4b367c36fa
+                       e56960d2a85a7a6ae8a924603c227fe54eb0b10a6b33
+                       3f7e8c2dc6f48c66b37b64e262c803758ef7870eb587
+                       ab1aca7d121025d49d05317a7231258319bd03b79085
+                       12027d3332bf76a2cb12b3c9028877b485c2a4a45406
+                       4d22399e6af36c4d8a54973275160367563a2fb31946
+                       b046630d631e60d425d651311e11cf0d9a465bb567e6
+                       f0306268b293948521f44f10d88b6a819440526037e4
+                       8d6ce684c894bab5698eb9f725fe141c882315106139
+                       7f73ada9273bd2c062ba99cf77ec00e8aa7232483d43
+                       b7b4e574a11e77946ef13e1f1830746c9e2922aaba86
+                       ae080c17f85a4d02d06474e525b886af49404fa39c31
+                       95ebc51c537ecc91a5ff489c36914b62f44f4271899f
+                       692b3a7090216b56c65b0b7719b44fdb84f4ec2d25f4
+                       39152438a4b2038c3545f492793af339ef78211d44b8
+                       353192dc85112bfcbd9acac7438240fbd445a25bcbbe
+                       b48ccfd952022332659098ae43c557db0d3216360712
+                       63251727b52aceb3892069bc9bdb3b2d766b5e03b866
+                       da516f8ab06d2c567862ac0649d180f7d82707614cc8
+                       6361ead81fef348d5ec5ae92714f00f91c1fea08bd71
+                       2098f42f7ac15616b822b64a7ab094497a24a9c93b69
+                       93717a37246d3f303f20abca3cc89c191c2a69f1c73a
+                       e27787ba43edc419ae72a510483bb86689eecc190e83
+                       8e61d8b9d380453432675a4965c9fb54933c8e41e175
+                       eb88806886899342a902911c48478738323f1f9a42c4
+                       808d89767ef8027c72f6967ed9c83446783e88c1127a
+                       32c093a1dc138fcc029b87615c74ab4b4f72479ff5bb
+                       90c83eb7fc4cb15b9f1f4c08126a7632f754da101a35
+                       fc7d2bb2c5bde938aaf3c21b3a4e0b096ee27215d144
+                       a5a120590381865ad297772c36e2738116f693a1811c
+                       8b425ae04207563b4593d06945030ea2f4c72b21a930
+                       7150b42580e7e79e17782a39eb435422629db64e35c0
+                       a79dd08024bcb8b9aa22e9cb047ddc449cf503278068
+                       78606dd0e4b2b70064cfc7414ec82f3689c35ce91f46
+                       839a6d915043555113834db2bc2aa5e79b19e6180924
+                       2ec83b247139598c81ce5f172274a3729ec4a37d101f
+                       3ae03e784aa7f8030a5ae0808983b4e979565af3af63
+                       c61fa1c7a84f55ae2702cef2c389f9562f16c0ac07d8
+                       cc5eb74ebd47bf2ba95dec3c05eb35cc2760c312a732
+                       05a9a1c8ecc00d25a314b68b0a8c5b0e12c0c6bacdea
+                       71ce37172267dcaf9fbc983f170559d514f0993d3850
+                       3d8712449810617eb7bbb4bc472a519759f33911fc2f
+                       1e7b83c95c0974497fa954688bbc3420b1c48361ba9c
+                       d23e195863617c9affa4207738ad0940ca5b78a1d449
+                       54f0187b5200052a2b6028038433eaa3c7899225b4b5
+                       c3e04f59b7bc720ac8f0fc8fb379c830509c7fe0b55d
+                       f5c1c975cc4e727cedd8a02803719b712fa866a22337
+                       b8233378233482d4dc1bbaf6a040ec5f3e0b5210330e
+                       4169ac0314bee77b09c07490f0eaa48cc732f5bb5321
+                       b69c353381a3bb6f34d75581d9bc1b602fc07a1f815c
+                       bf6f609669c60dfb16bb6ecaaf237a90d540205b3945
+                       6a15715e646fe1e45d17b35c72d9a26e96712c22782a
+                       76296c1067a34b0734c688b9042f8a632abf6aaffaf5
+                       82fc4a1504f80d6560392cf04a3470c6a57110d77790
+                       4218b15a67843001589d005f911b82523b501ff570cb
+                       5a7d06d56972e41e4c935401dbb6ef88285acaa0c0f0
+                       bb5f3118bcb0c202576f15d07d32d78ac4aa848d3762
+                       53e2a1be0490db0a9281a67d443499fae33ad99b889d
+                       5373fbe442a33a9eb2132119697e04ec815510698261
+                       29a173623fb2ce53c15e4f451d7fda1b75609b7c9961
+                       f4e95444a9ad259577d840ae345c9614c1327b8600fc
+                       5abf56e9b792a56cdb79a8ae569b97a78f91f3ab1ce8
+                       331f38ab6256ce571b5cc88247fb147cc3495025d04c
+                       d51070c34a06d43c3a0e73c70bb395bfc10f91c5caaa
+                       c2809a6a8cc41532416c3d356b9e791a9a7a75a1a61a
+                       2bbba3cf564b67f4639b633574f6f50634909a132034
+                       9e88461844305091332bab01ce9a49efa397add27a48
+                       18150ee9dde454dbfe78e68fbe4c801599a2c609af31
+                       c6a5d942240c043350441d459768084d4d70655d6764
+                       3422adf090867203a24437c7ae5785b52217c30135a0
+                       8f8bb5a6ca42cd8df64c8a873bf844f89b33475dadcc
+                       7a65ba93c3f064ac2059ed836197c5cae8978c9fbfaa
+                       6a2ec670019bbe612e8e309639de12
+   randomness = 6232b0f7fd849342ed11bf6debd5b1ae725a8f299d0565c36c3
+                d12d81b7e268f00000000000000000000000000000000000000
+                000000000000000000000000000000000000000000000000000
+                0000000
 
 Acknowledgments
 
