@@ -1455,7 +1455,7 @@ def RandomScalar(seed):
   return sk
 </pre><a href="#section-3.1.1-6" class="pilcrow">¶</a>
 </div>
-<p id="section-3.1.1-7">RandomScalar effectively implements rejection sampling, drawing candidates from
+<p id="section-3.1.1-7">RandomScalar implements rejection sampling, drawing candidates from
 successive slices of <code>seed</code>.  The length of <code>seed</code> is <code>Nseed</code>, which is set to a
 multiple of <code>Nscalar</code> such that <code>seed</code> provides enough candidates that rejection
 sampling fails with cryptographically negligible probability. The following

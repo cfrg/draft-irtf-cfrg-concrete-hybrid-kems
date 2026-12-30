@@ -216,13 +216,13 @@ Table of Contents
        sk = OS2IP(seed[start : end])
      return sk
 
-   RandomScalar effectively implements rejection sampling, drawing
-   candidates from successive slices of seed.  The length of seed is
-   Nseed, which is set to a multiple of Nscalar such that seed provides
-   enough candidates that rejection sampling fails with
-   cryptographically negligible probability.  The following table shows
-   the number of candidates for each group, and upper bounds on the
-   probability of failure at the single-candidate and whole-seed level:
+   RandomScalar implements rejection sampling, drawing candidates from
+   successive slices of seed.  The length of seed is Nseed, which is set
+   to a multiple of Nscalar such that seed provides enough candidates
+   that rejection sampling fails with cryptographically negligible
+   probability.  The following table shows the number of candidates for
+   each group, and upper bounds on the probability of failure at the
+   single-candidate and whole-seed level:
 
     +=======+=======+=========+============+=============+============+
     | Group | Nseed | Nscalar | Candidates | P(candidate | P(failure) |
