@@ -5,8 +5,8 @@
 Crypto Forum                                                 D. Connolly
 Internet-Draft                                                 SandboxAQ
 Intended status: Informational                                 R. Barnes
-Expires: 7 January 2027                                            Cisco
-                                                             6 July 2026
+Expires: 3 July 2027                                               Cisco
+                                                        30 December 2026
 
 
            Concrete Hybrid PQ/T Key Encapsulation Mechanisms
@@ -55,7 +55,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 January 2027.
+   This Internet-Draft will expire on 3 July 2027.
 
 Copyright Notice
 
@@ -556,8 +556,9 @@ Table of Contents
               Connolly, D., Schwabe, P., and B. Westerbaan, "X-Wing:
               general-purpose hybrid post-quantum KEM", Work in
               Progress, Internet-Draft, draft-connolly-cfrg-xwing-kem-
-              10, 2 March 2026, <https://datatracker.ietf.org/doc/html/
-              draft-connolly-cfrg-xwing-kem-10>.
+              11, 23 September 2026,
+              <https://datatracker.ietf.org/doc/html/draft-connolly-
+              cfrg-xwing-kem-11>.
 
 Appendix A.  Deterministic Encapsulation
 
