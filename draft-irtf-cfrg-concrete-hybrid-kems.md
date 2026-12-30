@@ -594,7 +594,7 @@ concatenated encapsulation keys and ciphertexts (in (PQ, T) order) called for in
 the hybrid KEM specifications.
 
 The `decapsulation_key_pq` values are 64-byte ML-KEM seeds, from which the
-ML-KEM key pair is derived as `KeyGen_internal(seed[0:32], seed[32:64])` (see
+expanded ML-KEM key pair can be derived as `KeyGen_internal(seed[0:32], seed[32:64])` (see
 {{mlkem}}).  The `decapsulation_key_t` values for X25519 are simply
 opaque 32-byte strings.  The `decapsulation_key_t` values for the NIST curves
 are big-endian integers reflecting the private scalar value for the private key.
@@ -607,6 +607,6 @@ defined in {{?RFC5915}}.
 {:numbered="false"}
 
 Thanks to Chris Wood and Britta Hale for contributions to early versions of this
-document. Thanks to Filippo Valsorda for the earlier ASCII art labels for the
-non-X-Wing hybrid KEMs. Thanks to Mike Ounsworth, Bas Westerbaan, and Chris
+document. Thanks to Filippo Valsorda for "long seed" approach to rejection sampling. 
+Thanks to Mike Ounsworth, Bas Westerbaan, and Chris
 Patton for independent validation of the test vectors.
