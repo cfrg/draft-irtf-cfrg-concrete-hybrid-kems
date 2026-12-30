@@ -272,4 +272,63 @@ mod test {
     fn x25519() {
         test_all::<X25519>();
     }
+
+    // Group orders, as big-endian integers
+    const P256_ORDER: [u8; 32] =
+        hex!("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
+    const P384_ORDER: [u8; 48] = hex!(
+        "ffffffffffffffffffffffffffffffffffffffffffffffff"
+        "c7634d81f4372ddf581a0db248b0a77aecec196accc52973"
+    );
+
+    fn minus_one(order: &[u8]) -> Vec<u8> {
+        let mut out = order.to_vec();
+        *out.last_mut().unwrap() -= 1; // Both orders are odd, so there is no borrowing
+        out
+    }
+
+    #[test]
+    fn p256_random_scalar_rejection() {
+        // The largest valid scalar is accepted as the first candidate
+        let good = minus_one(&P256_ORDER);
+        let seed = [good.as_slice(), &[0x01; 96]].concat();
+        assert_eq!(P256::random_scalar(&seed), good);
+
+        // Zero, the order, and the maximum value are rejected, in any position.  The last
+        // candidate is still usable.
+        let good = [0x42; 32];
+        let bad = [[0x00; 32], P256_ORDER, [0xff; 32]];
+        for n_bad in 1..=3 {
+            let mut seed = bad[..n_bad].concat();
+            seed.extend_from_slice(&good);
+            seed.resize(P256::SEED_SIZE, 0x01);
+            assert_eq!(P256::random_scalar(&seed), good);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "Rejection sampling failure")]
+    fn p256_random_scalar_exhaustion() {
+        let seed = [[0x00; 32], P256_ORDER, [0xff; 32], P256_ORDER].concat();
+        P256::random_scalar(&seed);
+    }
+
+    #[test]
+    fn p384_random_scalar_max() {
+        let good = minus_one(&P384_ORDER);
+        assert_eq!(P384::random_scalar(&good), good);
+    }
+
+    // P-384 has a single candidate, so a single rejection exhausts the seed
+    #[test]
+    #[should_panic(expected = "Rejection sampling failure")]
+    fn p384_random_scalar_exhaustion_zero() {
+        P384::random_scalar(&vec![0x00; P384::SEED_SIZE]);
+    }
+
+    #[test]
+    #[should_panic(expected = "Rejection sampling failure")]
+    fn p384_random_scalar_exhaustion_order() {
+        P384::random_scalar(&P384_ORDER.to_vec());
+    }
 }

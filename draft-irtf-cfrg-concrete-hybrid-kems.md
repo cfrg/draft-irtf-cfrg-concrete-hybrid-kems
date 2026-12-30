@@ -252,11 +252,18 @@ def RandomScalar(seed):
   return sk
 ~~~
 
-RandomScalar fails with cryptographically negligible probability, as long as the
-input seed is uniformly random. (The chance of a single rejection is < 2^-32 for
-P-256 and < 2^-192 for P-384. The chance of exhausting the seed (i.e., more than
-`Nseed / Nscalar - 1` rejections) is thus < 2^-128 for P-256 and < 2^-192 for
-P-384.)
+RandomScalar implements rejection sampling, drawing candidates from
+successive slices of `seed`.  The length of `seed` is `Nseed`, which is set to a
+multiple of `Nscalar` such that `seed` provides enough candidates that rejection
+sampling fails with cryptographically negligible probability. The following
+table shows the number of candidates for each group, and upper bounds on the
+probability of failure at the single-candidate and whole-seed level:
+
+| Group | Nseed | Nscalar | Candidates | P(candidate rejected)  | P(failure)  |
+|=======|=======|=========|============|========================|=============|
+| P-256 | 128   | 32      | 4          | 2^-32                  | 2^-128      |
+| P-384 | 48    | 48      | 1          | 2^-194                 | 2^-194      |
+{: #random-scalar-table title="RandomScalar candidates and failure probabilities" }
 
 The OS2IP function converts a byte string to a non-negative integer, as
 described in {{!RFC8017}}, assuming big-endian byte order.  The `order` variable
