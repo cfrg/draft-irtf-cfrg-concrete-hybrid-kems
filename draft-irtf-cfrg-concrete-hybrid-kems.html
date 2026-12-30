@@ -1455,16 +1455,53 @@ def RandomScalar(seed):
   return sk
 </pre><a href="#section-3.1.1-6" class="pilcrow">¶</a>
 </div>
-<p id="section-3.1.1-7">RandomScalar fails with cryptographically negligible probability, as long as the
-input seed is uniformly random. (The chance of a single rejection is &lt; 2^-32 for
-P-256 and &lt; 2^-192 for P-384. The chance of exhausting the seed (i.e., more than
-<code>Nseed / Nscalar - 1</code> rejections) is thus &lt; 2^-128 for P-256 and &lt; 2^-192 for
-P-384.)<a href="#section-3.1.1-7" class="pilcrow">¶</a></p>
-<p id="section-3.1.1-8">The OS2IP function converts a byte string to a non-negative integer, as
+<p id="section-3.1.1-7">RandomScalar implements rejection sampling, drawing candidates from
+successive slices of <code>seed</code>.  The length of <code>seed</code> is <code>Nseed</code>, which is set to a
+multiple of <code>Nscalar</code> such that <code>seed</code> provides enough candidates that rejection
+sampling fails with cryptographically negligible probability. The following
+table shows the number of candidates for each group, and upper bounds on the
+probability of failure at the single-candidate and whole-seed level:<a href="#section-3.1.1-7" class="pilcrow">¶</a></p>
+<span id="name-randomscalar-candidates-and"></span><div id="random-scalar-table">
+<table class="center" id="table-2">
+            <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-randomscalar-candidates-and" class="selfRef">RandomScalar candidates and failure probabilities</a>
+            </caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Group</th>
+                <th class="text-left" rowspan="1" colspan="1">Nseed</th>
+                <th class="text-left" rowspan="1" colspan="1">Nscalar</th>
+                <th class="text-left" rowspan="1" colspan="1">Candidates</th>
+                <th class="text-left" rowspan="1" colspan="1">P(candidate rejected)</th>
+                <th class="text-left" rowspan="1" colspan="1">P(failure)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">P-256</td>
+                <td class="text-left" rowspan="1" colspan="1">128</td>
+                <td class="text-left" rowspan="1" colspan="1">32</td>
+                <td class="text-left" rowspan="1" colspan="1">4</td>
+                <td class="text-left" rowspan="1" colspan="1">2^-32</td>
+                <td class="text-left" rowspan="1" colspan="1">2^-128</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">P-384</td>
+                <td class="text-left" rowspan="1" colspan="1">48</td>
+                <td class="text-left" rowspan="1" colspan="1">48</td>
+                <td class="text-left" rowspan="1" colspan="1">1</td>
+                <td class="text-left" rowspan="1" colspan="1">2^-194</td>
+                <td class="text-left" rowspan="1" colspan="1">2^-194</td>
+              </tr>
+            </tbody>
+          </table>
+</div>
+<p id="section-3.1.1-9">The OS2IP function converts a byte string to a non-negative integer, as
 described in <span>[<a href="#RFC8017" class="cite xref">RFC8017</a>]</span>, assuming big-endian byte order.  The <code>order</code> variable
 represents the order of the curve being used (see Section 3.2.1 of
-<span>[<a href="#SP800-186" class="cite xref">SP800-186</a>]</span>), reproduced here for reference:<a href="#section-3.1.1-8" class="pilcrow">¶</a></p>
-<div class="alignLeft art-ascii-art art-text artwork" id="section-3.1.1-9">
+<span>[<a href="#SP800-186" class="cite xref">SP800-186</a>]</span>), reproduced here for reference:<a href="#section-3.1.1-9" class="pilcrow">¶</a></p>
+<div class="alignLeft art-ascii-art art-text artwork" id="section-3.1.1-10">
 <pre>
 P-256:
 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
@@ -1472,59 +1509,59 @@ P-256:
 P-384:
 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf
   581a0db248b0a77aecec196accc52973
-</pre><a href="#section-3.1.1-9" class="pilcrow">¶</a>
+</pre><a href="#section-3.1.1-10" class="pilcrow">¶</a>
 </div>
-<p id="section-3.1.1-10">The group constants for the P-256 group are as follows:<a href="#section-3.1.1-10" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlCompact dlParallel" id="section-3.1.1-11">
-            <dt id="section-3.1.1-11.1">
+<p id="section-3.1.1-11">The group constants for the P-256 group are as follows:<a href="#section-3.1.1-11" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlCompact dlParallel" id="section-3.1.1-12">
+            <dt id="section-3.1.1-12.1">
 <code>Nseed</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-11.2">
-              <p id="section-3.1.1-11.2.1">128<a href="#section-3.1.1-11.2.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-12.2">
+              <p id="section-3.1.1-12.2.1">128<a href="#section-3.1.1-12.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-3.1.1-11.3">
+<dt id="section-3.1.1-12.3">
 <code>Nscalar</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-11.4">
-              <p id="section-3.1.1-11.4.1">32<a href="#section-3.1.1-11.4.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-12.4">
+              <p id="section-3.1.1-12.4.1">32<a href="#section-3.1.1-12.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-3.1.1-11.5">
+<dt id="section-3.1.1-12.5">
 <code>Nelem</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-11.6">
-              <p id="section-3.1.1-11.6.1">65<a href="#section-3.1.1-11.6.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-12.6">
+              <p id="section-3.1.1-12.6.1">65<a href="#section-3.1.1-12.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-3.1.1-11.7">
+<dt id="section-3.1.1-12.7">
 <code>Nss</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-11.8">
-              <p id="section-3.1.1-11.8.1">32<a href="#section-3.1.1-11.8.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-12.8">
+              <p id="section-3.1.1-12.8.1">32<a href="#section-3.1.1-12.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-3.1.1-12">The group constants for the P-384 group are as follows:<a href="#section-3.1.1-12" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlCompact dlParallel" id="section-3.1.1-13">
-            <dt id="section-3.1.1-13.1">
+<p id="section-3.1.1-13">The group constants for the P-384 group are as follows:<a href="#section-3.1.1-13" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlCompact dlParallel" id="section-3.1.1-14">
+            <dt id="section-3.1.1-14.1">
 <code>Nseed</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-13.2">
-              <p id="section-3.1.1-13.2.1">48<a href="#section-3.1.1-13.2.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-14.2">
+              <p id="section-3.1.1-14.2.1">48<a href="#section-3.1.1-14.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-3.1.1-13.3">
+<dt id="section-3.1.1-14.3">
 <code>Nscalar</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-13.4">
-              <p id="section-3.1.1-13.4.1">48<a href="#section-3.1.1-13.4.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-14.4">
+              <p id="section-3.1.1-14.4.1">48<a href="#section-3.1.1-14.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-3.1.1-13.5">
+<dt id="section-3.1.1-14.5">
 <code>Nelem</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-13.6">
-              <p id="section-3.1.1-13.6.1">97<a href="#section-3.1.1-13.6.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-14.6">
+              <p id="section-3.1.1-14.6.1">97<a href="#section-3.1.1-14.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-3.1.1-13.7">
+<dt id="section-3.1.1-14.7">
 <code>Nss</code>:</dt>
-            <dd style="margin-left: 1.5em" id="section-3.1.1-13.8">
-              <p id="section-3.1.1-13.8.1">48<a href="#section-3.1.1-13.8.1" class="pilcrow">¶</a></p>
+            <dd style="margin-left: 1.5em" id="section-3.1.1-14.8">
+              <p id="section-3.1.1-14.8.1">48<a href="#section-3.1.1-14.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
@@ -2018,9 +2055,9 @@ for being a secure pseudorandom generator.<a href="#section-5-4.4.1" class="pilc
 <p id="section-6-1">This document requests that the following values be added to the "Hybrid KEM
 Labels" registry:<a href="#section-6-1" class="pilcrow">¶</a></p>
 <span id="name-hybrid-kem-labels"></span><div id="iana-table">
-<table class="center" id="table-2">
+<table class="center" id="table-3">
         <caption>
-<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#table-3" class="selfRef">Table 3</a>:
 <a href="#name-hybrid-kem-labels" class="selfRef">Hybrid KEM Labels</a>
         </caption>
 <thead>
