@@ -625,6 +625,14 @@ are big-endian integers reflecting the private scalar value for the private key.
 This format is identical to the `privateKey` field of the ECPrivateKey structure
 defined in {{?RFC5915}}.
 
+The last two vectors for MLKEM768-P256 exercise the rejection sampling in
+RandomScalar ({{group-nist}}).  In the next-to-last vector, `seed` was chosen so
+that the first candidate for `decapsulation_key_t` is rejected and the second
+candidate is used.  In the last vector, the first two candidates for the
+ephemeral scalar in `randomness` are rejected.  (There are no such vectors for
+MLKEM1024-P384, because `Nseed = Nscalar` for P-384, so a single rejection
+causes failure.)
+
 {::include test-vectors.md}
 
 # Acknowledgments

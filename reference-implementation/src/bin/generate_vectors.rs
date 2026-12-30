@@ -11,9 +11,18 @@ fn main() {
     // Generate 10 test vectors for each hybrid KEM
     const N_VECTORS: u8 = 10;
 
-    let mlkem768_p256 = (0..N_VECTORS)
+    let mut mlkem768_p256: Vec<_> = (0..N_VECTORS)
         .map(|i| HybridKemTestVector::generate::<MlKem768P256>(i))
         .collect();
+
+    // Add vectors that exercise rejection sampling, which is otherwise vanishingly rare.
+    // MLKEM1024-P384 has no such vectors, since P-384 seeds only hold one candidate scalar.
+    mlkem768_p256.push(HybridKemTestVector::generate_p256_keygen_rejection(
+        N_VECTORS,
+    ));
+    mlkem768_p256.push(HybridKemTestVector::generate_p256_encaps_rejection(
+        N_VECTORS + 1,
+    ));
 
     let mlkem768_x25519 = (0..N_VECTORS)
         .map(|i| HybridKemTestVector::generate::<MlKem768X25519>(i))
