@@ -72,9 +72,9 @@ impl HybridKemTestVector {
         }
 
         if ek != self.encapsulation_key {
-            return Err(VerifyError::DecapsulationKey(
-                dk,
-                self.decapsulation_key.clone(),
+            return Err(VerifyError::EncapsulationKey(
+                ek,
+                self.encapsulation_key.clone(),
             ));
         }
 
@@ -156,5 +156,17 @@ mod tests {
                 .verify::<MlKem1024P384>()
                 .expect(&format!("MlKem1024P384 {} failed", i));
         }
+    }
+
+    #[test]
+    fn encapsulation_key_mismatch() {
+        // A vector with a corrupted encapsulation key fails with the matching error
+        let mut vector = HybridKemTestVector::generate::<MlKem768X25519>(0);
+        vector.encapsulation_key[0] ^= 0x01;
+
+        assert!(matches!(
+            vector.verify::<MlKem768X25519>(),
+            Err(VerifyError::EncapsulationKey(_, _))
+        ));
     }
 }
