@@ -87,6 +87,7 @@ Table of Contents
      4.2.  MLKEM768-X25519
      4.3.  MLKEM1024-P384
    5.  Security Considerations
+     5.1.  Rejection of All-Zero X25519 Outputs
    6.  IANA Considerations
    7.  References
      7.1.  Normative References
@@ -274,8 +275,15 @@ Table of Contents
    RandomScalar(seed) -> k:  Implemented by the identity function, i.e.,
       by returning the seed.
 
-   ElementToSharedSecret(p) -> ss:  Implemented by the identity
-      function, i.e., by outputting p.
+   ElementToSharedSecret(p) -> ss:  Raises an error if p is the all-zero
+      value.  Otherwise, outputs p.
+
+   As in Section 7.1.4 of [RFC9180], implementations MUST check whether
+   the output of X25519 is the all-zero value, and raise an error if so.
+   ElementToSharedSecret performs this check, so Exp does not raise an
+   error in this case.  The check MUST NOT leak information about p
+   beyond whether it is all-zero, e.g., by using a constant-time
+   comparison.
 
    The following constants are also defined.
 
@@ -398,7 +406,9 @@ Table of Contents
 
    This hybrid KEM combines ML-KEM-768 with X25519 using the CG
    framework from [HYBRID-KEMS].  It is identical to the X-Wing
-   construction from [XWING-SPEC].  It has the following components:
+   construction from [XWING-SPEC].  If the output of X25519 is the all-
+   zero value (Section 3.1.2), then Encaps and Decaps raise an error,
+   without invoking the KDF.  It has the following components:
 
    *  KEM_PQ: ML-KEM-768 Section 3.2.1
 
@@ -478,6 +488,17 @@ Table of Contents
       SHA3-256, it is also indifferentiable from a random oracle, which
       is a sufficient condition for being a secure pseudorandom
       generator.
+
+5.1.  Rejection of All-Zero X25519 Outputs
+
+   MLKEM768-X25519 explicitly rejects encapsulation keys and ciphertexts
+   for which the output of X25519 is the all-zero value (Section 3.1.2).
+   This reveals nothing about the decapsulation key.  Because X25519
+   clamps scalars, the output is all-zero exactly when ct_T encodes a
+   point of small order, regardless of the scalar.  It is thus also
+   possible to implement the zero-output check by comparing the public
+   input to X25519 (ek_T in Encaps or ct_T in Decaps) to the fourteen
+   possible encodings of small-order points.
 
 6.  IANA Considerations
 
@@ -581,6 +602,10 @@ Table of Contents
    [RFC5915]  Turner, S. and D. Brown, "Elliptic Curve Private Key
               Structure", RFC 5915, DOI 10.17487/RFC5915, June 2010,
               <https://www.rfc-editor.org/rfc/rfc5915>.
+
+   [RFC9180]  Barnes, R., Bhargavan, K., Lipp, B., and C. Wood, "Hybrid
+              Public Key Encryption", RFC 9180, DOI 10.17487/RFC9180,
+              February 2022, <https://www.rfc-editor.org/rfc/rfc9180>.
 
    [SCHMIEG2024]
               Schmieg, S., "Unbindable Kemmy Schmidt: ML-KEM is neither
