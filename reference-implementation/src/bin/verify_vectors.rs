@@ -71,6 +71,8 @@ fn verify_hybrid_kem_vectors<K: HybridKem>(name: &str, vectors: &[HybridKemTestV
 fn print_failure(name: &str, index: usize, err: VerifyError) {
     println!("Error in vector #{} for {}", index, name);
     match err {
+        VerifyError::Kem(err) => println!("KEM operation failed: {}", err),
+
         VerifyError::EncapsulationKey(my, vec) => println!(
             "EncapsulationKey my={} vec={}",
             hex::encode(my),

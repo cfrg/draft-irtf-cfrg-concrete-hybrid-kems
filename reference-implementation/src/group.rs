@@ -1,3 +1,4 @@
+use crate::error::Error;
 use crate::kem::{Seed, SeedSize, SharedSecret, SharedSecretSize};
 use elliptic_curve::Curve;
 use hex_literal::hex;
@@ -12,9 +13,9 @@ pub trait NominalGroup: SeedSize + SharedSecretSize {
     const ELEMENT_SIZE: usize;
 
     fn generator() -> Element;
-    fn random_scalar(seed: &Seed) -> Scalar;
-    fn exp(element: &Element, scalar: &Scalar) -> Element;
-    fn element_to_shared_secret(element: &Element) -> SharedSecret;
+    fn random_scalar(seed: &Seed) -> Result<Scalar, Error>;
+    fn exp(element: &Element, scalar: &Scalar) -> Result<Element, Error>;
+    fn element_to_shared_secret(element: &Element) -> Result<SharedSecret, Error>;
 }
 
 pub struct X25519;
@@ -37,13 +38,15 @@ impl NominalGroup for X25519 {
         hex!("0900000000000000000000000000000000000000000000000000000000000000").to_vec()
     }
 
-    fn random_scalar(seed: &Seed) -> Scalar {
+    fn random_scalar(seed: &Seed) -> Result<Scalar, Error> {
         assert_eq!(seed.len(), Self::SEED_SIZE);
-        seed.to_vec()
+        Ok(seed.to_vec())
     }
 
-    fn exp(element: &Element, scalar: &Scalar) -> Element {
-        assert_eq!(element.len(), Self::ELEMENT_SIZE);
+    fn exp(element: &Element, scalar: &Scalar) -> Result<Element, Error> {
+        if element.len() != Self::ELEMENT_SIZE {
+            return Err(Error::InvalidElement);
+        }
         assert_eq!(scalar.len(), Self::SCALAR_SIZE);
 
         let mut element_bytes = [0u8; 32];
@@ -56,12 +59,21 @@ impl NominalGroup for X25519 {
 
         // Compute the Diffie-Hellman operation
         let shared_secret = secret.diffie_hellman(&public);
-        shared_secret.as_bytes().to_vec()
+        Ok(shared_secret.as_bytes().to_vec())
     }
 
-    fn element_to_shared_secret(element: &Element) -> SharedSecret {
-        assert_eq!(element.len(), Self::ELEMENT_SIZE);
-        element.clone()
+    fn element_to_shared_secret(element: &Element) -> Result<SharedSecret, Error> {
+        if element.len() != Self::ELEMENT_SIZE {
+            return Err(Error::InvalidElement);
+        }
+
+        // Reject the all-zero value.  Every byte is examined, so that the time taken does not
+        // depend on where the first non-zero byte is.
+        if element.iter().fold(0, |acc, x| acc | x) == 0 {
+            return Err(Error::AllZeroSharedSecret);
+        }
+
+        Ok(element.clone())
     }
 }
 
@@ -83,19 +95,19 @@ macro_rules! define_nist_group {
 
             fn generator() -> Element {
                 use $mod::{
-                    elliptic_curve::sec1::ToEncodedPoint, elliptic_curve::Group, AffinePoint,
-                    ProjectivePoint,
+                    AffinePoint, ProjectivePoint, elliptic_curve::Group,
+                    elliptic_curve::sec1::ToEncodedPoint,
                 };
 
                 let gen_aff: AffinePoint = ProjectivePoint::generator().into();
                 gen_aff.to_encoded_point(false).as_bytes().to_vec()
             }
 
-            fn random_scalar(seed: &Seed) -> Scalar {
+            fn random_scalar(seed: &Seed) -> Result<Scalar, Error> {
                 #[allow(unused_imports)] // Field is actually used
                 use $mod::{
-                    elliptic_curve::ff::{Field, PrimeField},
                     NonZeroScalar,
+                    elliptic_curve::ff::{Field, PrimeField},
                 };
                 assert_eq!(seed.len(), Self::SEED_SIZE);
 
@@ -105,7 +117,7 @@ macro_rules! define_nist_group {
                     end = end + Self::SCALAR_SIZE;
 
                     if end > seed.len() {
-                        panic!("Rejection sampling failure");
+                        return Err(Error::RandomScalarFailure);
                     }
 
                     let scalar_bytes = &seed[start..end];
@@ -120,26 +132,31 @@ macro_rules! define_nist_group {
                         continue;
                     }
 
-                    return NonZeroScalar::new(scalar)
+                    return Ok(NonZeroScalar::new(scalar)
                         .expect("Scalar is guaranteed non-zero by previous check")
                         .to_bytes()
-                        .to_vec();
+                        .to_vec());
                 }
             }
 
-            fn exp(element: &Element, scalar: &Scalar) -> Element {
+            fn exp(element: &Element, scalar: &Scalar) -> Result<Element, Error> {
                 use $mod::{
+                    AffinePoint, EncodedPoint, ProjectivePoint, Scalar,
                     elliptic_curve::ops::Reduce,
                     elliptic_curve::sec1::{FromEncodedPoint, ToEncodedPoint},
-                    AffinePoint, EncodedPoint, ProjectivePoint, Scalar,
                 };
 
-                assert_eq!(element.len(), Self::ELEMENT_SIZE);
+                if element.len() != Self::ELEMENT_SIZE {
+                    return Err(Error::InvalidElement);
+                }
                 assert_eq!(scalar.len(), Self::SCALAR_SIZE);
 
+                // Only accept the uncompressed encoding of a point that is on the curve
                 let encoded_point =
-                    EncodedPoint::from_bytes(element).expect("Invalid point encoding");
-                let point = AffinePoint::from_encoded_point(&encoded_point).expect("Invalid point");
+                    EncodedPoint::from_bytes(element).map_err(|_| Error::InvalidElement)?;
+                let point = AffinePoint::from_encoded_point(&encoded_point)
+                    .into_option()
+                    .ok_or(Error::InvalidElement)?;
                 let scalar_value = Scalar::reduce_bytes(scalar.as_slice().try_into().unwrap());
 
                 // Convert to projective and back for scalar multiplication
@@ -148,16 +165,19 @@ macro_rules! define_nist_group {
                 let result_aff: AffinePoint = result_proj.into();
 
                 // Encode in uncompressed form
-                result_aff.to_encoded_point(false).as_bytes().to_vec()
+                Ok(result_aff.to_encoded_point(false).as_bytes().to_vec())
             }
 
-            fn element_to_shared_secret(element: &Element) -> SharedSecret {
+            fn element_to_shared_secret(element: &Element) -> Result<SharedSecret, Error> {
                 use $mod::EncodedPoint;
 
-                assert_eq!(element.len(), Self::ELEMENT_SIZE);
-                let encoded = EncodedPoint::from_bytes(element).expect("Invalid point encoding");
-                let x_bytes = encoded.x().expect("Point at infinity");
-                x_bytes.to_vec()
+                if element.len() != Self::ELEMENT_SIZE {
+                    return Err(Error::InvalidElement);
+                }
+                let encoded =
+                    EncodedPoint::from_bytes(element).map_err(|_| Error::InvalidElement)?;
+                let x_bytes = encoded.x().ok_or(Error::InvalidElement)?;
+                Ok(x_bytes.to_vec())
             }
         }
     };
@@ -167,7 +187,7 @@ define_nist_group! { P256, p256, 128, NistP256 }
 define_nist_group! { P384, p384, 48, NistP384 }
 
 #[cfg(test)]
-mod test {
+pub mod test {
     use super::*;
 
     pub fn test_basic_ops<G: NominalGroup>() {
@@ -180,15 +200,15 @@ mod test {
             .map(|i| (i as u8).wrapping_mul(41).wrapping_add(29))
             .collect();
 
-        let scalar = G::random_scalar(&seed);
+        let scalar = G::random_scalar(&seed).unwrap();
         assert_eq!(scalar.len(), G::SCALAR_SIZE, "Scalar size mismatch");
 
         // Test exponentiation
-        let element = G::exp(&generator, &scalar);
+        let element = G::exp(&generator, &scalar).unwrap();
         assert_eq!(element.len(), G::ELEMENT_SIZE, "Element size mismatch");
 
         // Test shared secret extraction
-        let shared_secret = G::element_to_shared_secret(&element);
+        let shared_secret = G::element_to_shared_secret(&element).unwrap();
         assert_eq!(
             shared_secret.len(),
             G::SHARED_SECRET_SIZE,
@@ -203,19 +223,19 @@ mod test {
         let seed_a = vec![1u8; G::SEED_SIZE];
         let seed_b = vec![2u8; G::SEED_SIZE];
 
-        let scalar_a = G::random_scalar(&seed_a);
-        let scalar_b = G::random_scalar(&seed_b);
+        let scalar_a = G::random_scalar(&seed_a).unwrap();
+        let scalar_b = G::random_scalar(&seed_b).unwrap();
 
         // Compute public keys
-        let public_a = G::exp(&generator, &scalar_a);
-        let public_b = G::exp(&generator, &scalar_b);
+        let public_a = G::exp(&generator, &scalar_a).unwrap();
+        let public_b = G::exp(&generator, &scalar_b).unwrap();
 
         // Compute shared secrets (should be equal due to DH property)
-        let shared_ab = G::exp(&public_b, &scalar_a);
-        let shared_ba = G::exp(&public_a, &scalar_b);
+        let shared_ab = G::exp(&public_b, &scalar_a).unwrap();
+        let shared_ba = G::exp(&public_a, &scalar_b).unwrap();
 
-        let secret_ab = G::element_to_shared_secret(&shared_ab);
-        let secret_ba = G::element_to_shared_secret(&shared_ba);
+        let secret_ab = G::element_to_shared_secret(&shared_ab).unwrap();
+        let secret_ba = G::element_to_shared_secret(&shared_ba).unwrap();
 
         assert_eq!(
             secret_ab, secret_ba,
@@ -223,7 +243,7 @@ mod test {
         );
 
         // Test deterministic scalar generation
-        let scalar_a2 = G::random_scalar(&seed_a);
+        let scalar_a2 = G::random_scalar(&seed_a).unwrap();
 
         assert_eq!(
             scalar_a, scalar_a2,
@@ -239,16 +259,16 @@ mod test {
 
         // Test scalar generation determinism
         let seed = vec![42u8; G::SEED_SIZE];
-        let scalar1 = G::random_scalar(&seed);
-        let scalar2 = G::random_scalar(&seed);
+        let scalar1 = G::random_scalar(&seed).unwrap();
+        let scalar2 = G::random_scalar(&seed).unwrap();
         assert_eq!(
             scalar1, scalar2,
             "Scalar generation should be deterministic"
         );
 
         // Test exponentiation determinism
-        let elem1 = G::exp(&gen1, &scalar1);
-        let elem2 = G::exp(&gen2, &scalar2);
+        let elem1 = G::exp(&gen1, &scalar1).unwrap();
+        let elem2 = G::exp(&gen2, &scalar2).unwrap();
         assert_eq!(elem1, elem2, "Exponentiation should be deterministic");
     }
 
@@ -292,7 +312,7 @@ mod test {
         // The largest valid scalar is accepted as the first candidate
         let good = minus_one(&P256_ORDER);
         let seed = [good.as_slice(), &[0x01; 96]].concat();
-        assert_eq!(P256::random_scalar(&seed), good);
+        assert_eq!(P256::random_scalar(&seed), Ok(good.to_vec()));
 
         // Zero, the order, and the maximum value are rejected, in any position.  The last
         // candidate is still usable.
@@ -302,33 +322,123 @@ mod test {
             let mut seed = bad[..n_bad].concat();
             seed.extend_from_slice(&good);
             seed.resize(P256::SEED_SIZE, 0x01);
-            assert_eq!(P256::random_scalar(&seed), good);
+            assert_eq!(P256::random_scalar(&seed), Ok(good.to_vec()));
         }
     }
 
     #[test]
-    #[should_panic(expected = "Rejection sampling failure")]
     fn p256_random_scalar_exhaustion() {
         let seed = [[0x00; 32], P256_ORDER, [0xff; 32], P256_ORDER].concat();
-        P256::random_scalar(&seed);
+        assert_eq!(P256::random_scalar(&seed), Err(Error::RandomScalarFailure));
     }
 
     #[test]
     fn p384_random_scalar_max() {
         let good = minus_one(&P384_ORDER);
-        assert_eq!(P384::random_scalar(&good), good);
+        assert_eq!(P384::random_scalar(&good), Ok(good.to_vec()));
     }
 
     // P-384 has a single candidate, so a single rejection exhausts the seed
     #[test]
-    #[should_panic(expected = "Rejection sampling failure")]
     fn p384_random_scalar_exhaustion_zero() {
-        P384::random_scalar(&vec![0x00; P384::SEED_SIZE]);
+        assert_eq!(
+            P384::random_scalar(&vec![0x00; P384::SEED_SIZE]),
+            Err(Error::RandomScalarFailure)
+        );
     }
 
     #[test]
-    #[should_panic(expected = "Rejection sampling failure")]
     fn p384_random_scalar_exhaustion_order() {
-        P384::random_scalar(&P384_ORDER.to_vec());
+        assert_eq!(
+            P384::random_scalar(&P384_ORDER.to_vec()),
+            Err(Error::RandomScalarFailure)
+        );
+    }
+
+    // Encodings of the points of small order on Curve25519 and its twist: 0, 1, the two
+    // u-coordinates of order 8, p-1, p, and p+1.  X25519 ignores the top bit of the last byte.
+    pub const X25519_LOW_ORDER: [[u8; 32]; 7] = [
+        hex!("0000000000000000000000000000000000000000000000000000000000000000"),
+        hex!("0100000000000000000000000000000000000000000000000000000000000000"),
+        hex!("e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800"),
+        hex!("5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157"),
+        hex!("ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"),
+        hex!("edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"),
+        hex!("eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"),
+    ];
+
+    #[test]
+    fn x25519_all_zero_rejected() {
+        let scalar = X25519::random_scalar(&vec![0x42; 32]).unwrap();
+        for point in X25519_LOW_ORDER {
+            for top_bit in [0x00, 0x80] {
+                let mut point = point.to_vec();
+                point[31] |= top_bit;
+
+                // Exp succeeds, and ElementToSharedSecret detects the error
+                let element = X25519::exp(&point, &scalar).unwrap();
+                assert_eq!(element, vec![0; 32]);
+                assert_eq!(
+                    X25519::element_to_shared_secret(&element),
+                    Err(Error::AllZeroSharedSecret)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn x25519_nonzero_accepted() {
+        // Only the all-zero value is rejected
+        for i in 0..32 {
+            let mut element = vec![0; 32];
+            element[i] = 1;
+            assert_eq!(X25519::element_to_shared_secret(&element), Ok(element));
+        }
+    }
+
+    #[test]
+    fn x25519_all_zero_scalar() {
+        // An all-zero scalar is clamped to a non-zero value, so it is not an error
+        let element = X25519::exp(&X25519::generator(), &vec![0; 32]).unwrap();
+        assert!(X25519::element_to_shared_secret(&element).is_ok());
+    }
+
+    fn test_invalid_elements<G: NominalGroup>() {
+        let scalar = G::random_scalar(&vec![0x42; G::SEED_SIZE]).unwrap();
+        let good = G::exp(&G::generator(), &scalar).unwrap();
+
+        let mut off_curve = good.clone();
+        *off_curve.last_mut().unwrap() ^= 1;
+
+        let mut bad_prefix = good.clone();
+        bad_prefix[0] = 0x02;
+
+        let mut x_too_large = good.clone();
+        x_too_large[1..1 + G::SCALAR_SIZE].fill(0xff);
+
+        let all_zero = vec![0; G::ELEMENT_SIZE];
+        let compressed = good[..1 + G::SCALAR_SIZE].to_vec();
+        let infinity = vec![0];
+
+        for bad in [
+            off_curve,
+            bad_prefix,
+            x_too_large,
+            all_zero,
+            compressed,
+            infinity,
+        ] {
+            assert_eq!(G::exp(&bad, &scalar), Err(Error::InvalidElement));
+        }
+    }
+
+    #[test]
+    fn p256_invalid_elements() {
+        test_invalid_elements::<P256>();
+    }
+
+    #[test]
+    fn p384_invalid_elements() {
+        test_invalid_elements::<P384>();
     }
 }

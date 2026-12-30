@@ -324,8 +324,13 @@ The following functions for the Curve25519 nominal group are defined:
   returning the seed.
 
 `ElementToSharedSecret(p) -> ss`:
-: Implemented by the identity function,
-  i.e., by outputting `p`.
+: Raises an error if `p` is the all-zero value.  Otherwise, outputs `p`.
+
+As in {{Section 7.1.4 of ?RFC9180}}, implementations MUST check whether the output
+of X25519 is the all-zero value, and raise an error if so.  `ElementToSharedSecret`
+performs this check, so `Exp` does not raise an error in this case.  The check MUST
+NOT leak information about `p` beyond whether it is all-zero, e.g., by using a
+constant-time comparison.
 
 The following constants are also defined.
 
@@ -484,6 +489,8 @@ The KEM constants for the resulting hybrid KEM are as follows:
 
 This hybrid KEM combines ML-KEM-768 with X25519 using the CG framework from
 {{HYBRID-KEMS}}. It is identical to the X-Wing construction from {{XWING-SPEC}}.
+If the output of X25519 is the all-zero value ({{group-curve25519}}), then Encaps
+and Decaps raise an error, without invoking the KDF.
 It has the following components:
 
 * `KEM_PQ`: ML-KEM-768 {{mlkem}}
@@ -566,6 +573,16 @@ The components used in this document meet these requirements:
 * Since SHAKE256 is built on the same sponge construction as SHA3-256, it is
   also indifferentiable from a random oracle, which is a sufficient condition
   for being a secure pseudorandom generator.
+
+## Rejection of All-Zero X25519 Outputs
+
+MLKEM768-X25519 explicitly rejects encapsulation keys and ciphertexts for which
+the output of X25519 is the all-zero value ({{group-curve25519}}).  This reveals
+nothing about the decapsulation key.  Because X25519 clamps scalars, the output
+is all-zero exactly when `ct_T` encodes a point of small order, regardless of
+the scalar.  It is thus also possible to implement the zero-output check by
+comparing the public input to X25519 (`ek_T` in Encaps or `ct_T` in Decaps) to
+the fourteen possible encodings of small-order points.
 
 # IANA Considerations
 
