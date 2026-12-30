@@ -607,6 +607,6 @@ defined in {{?RFC5915}}.
 {:numbered="false"}
 
 Thanks to Chris Wood and Britta Hale for contributions to early versions of this
-document. Thanks to Filippo Valsorda for "long seed" approach to rejection sampling. 
+document. Thanks to Filippo Valsorda for "long seed" approach to rejection sampling.
 Thanks to Mike Ounsworth, Bas Westerbaan, and Chris
 Patton for independent validation of the test vectors.
