@@ -1306,6 +1306,90 @@ concrete KEM and nominal group instances. This section introduces the nominal
 groups and KEM instances used for concrete hybrid KEM instances, specified in
 line with the abstraction from <span>[<a href="#HYBRID-KEMS" class="cite xref">HYBRID-KEMS</a>]</span>. <a href="#nominal-groups" class="auto internal xref">Section 3.1</a> defines
 the concrete nominal groups, and <a href="#nominal-kems" class="auto internal xref">Section 3.2</a> defines the nominal KEMs.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-2"><a href="#length-constants" class="auto internal xref">Table 1</a> summarizes the constants from <span>[<a href="#HYBRID-KEMS" class="cite xref">HYBRID-KEMS</a>]</span> that describe
+the lengths, in bytes, of the values used by these components and by the hybrid
+KEMs built from them.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<span id="name-length-constants"></span><div id="length-constants">
+<table class="center" id="table-1">
+        <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-length-constants" class="selfRef">Length Constants</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Constant</th>
+            <th class="text-left" rowspan="1" colspan="1">Defined for</th>
+            <th class="text-left" rowspan="1" colspan="1">Length of</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nseed</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Group, KEM</td>
+            <td class="text-left" rowspan="1" colspan="1">Input to <code>RandomScalar</code> or <code>DeriveKeyPair</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nscalar</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Group</td>
+            <td class="text-left" rowspan="1" colspan="1">Scalar</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nelem</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Group</td>
+            <td class="text-left" rowspan="1" colspan="1">Serialized group element</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nek</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">KEM</td>
+            <td class="text-left" rowspan="1" colspan="1">Encapsulation key</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Ndk</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">KEM</td>
+            <td class="text-left" rowspan="1" colspan="1">Decapsulation key</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nct</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">KEM</td>
+            <td class="text-left" rowspan="1" colspan="1">Ciphertext</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nss</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Group, KEM</td>
+            <td class="text-left" rowspan="1" colspan="1">Shared secret</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nrandom</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Group, KEM</td>
+            <td class="text-left" rowspan="1" colspan="1">Randomness used in deterministic encapsulation</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Nout</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">PRG, KDF</td>
+            <td class="text-left" rowspan="1" colspan="1">Output</td>
+          </tr>
+        </tbody>
+      </table>
+</div>
 <div id="nominal-groups">
 <section id="section-3.1">
         <h3 id="name-nominal-groups">
@@ -1934,9 +2018,9 @@ for being a secure pseudorandom generator.<a href="#section-5-4.4.1" class="pilc
 <p id="section-6-1">This document requests that the following values be added to the "Hybrid KEM
 Labels" registry:<a href="#section-6-1" class="pilcrow">¶</a></p>
 <span id="name-hybrid-kem-labels"></span><div id="iana-table">
-<table class="center" id="table-1">
+<table class="center" id="table-2">
         <caption>
-<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#table-2" class="selfRef">Table 2</a>:
 <a href="#name-hybrid-kem-labels" class="selfRef">Hybrid KEM Labels</a>
         </caption>
 <thead>

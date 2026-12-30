@@ -140,6 +140,35 @@ Table of Contents
    [HYBRID-KEMS].  Section 3.1 defines the concrete nominal groups, and
    Section 3.2 defines the nominal KEMs.
 
+   Table 1 summarizes the constants from [HYBRID-KEMS] that describe the
+   lengths, in bytes, of the values used by these components and by the
+   hybrid KEMs built from them.
+
+    +==========+=============+========================================+
+    | Constant | Defined for | Length of                              |
+    +==========+=============+========================================+
+    | Nseed    | Group, KEM  | Input to RandomScalar or DeriveKeyPair |
+    +----------+-------------+----------------------------------------+
+    | Nscalar  | Group       | Scalar                                 |
+    +----------+-------------+----------------------------------------+
+    | Nelem    | Group       | Serialized group element               |
+    +----------+-------------+----------------------------------------+
+    | Nek      | KEM         | Encapsulation key                      |
+    +----------+-------------+----------------------------------------+
+    | Ndk      | KEM         | Decapsulation key                      |
+    +----------+-------------+----------------------------------------+
+    | Nct      | KEM         | Ciphertext                             |
+    +----------+-------------+----------------------------------------+
+    | Nss      | Group, KEM  | Shared secret                          |
+    +----------+-------------+----------------------------------------+
+    | Nrandom  | Group, KEM  | Randomness used in deterministic       |
+    |          |             | encapsulation                          |
+    +----------+-------------+----------------------------------------+
+    | Nout     | PRG, KDF    | Output                                 |
+    +----------+-------------+----------------------------------------+
+
+                         Table 1: Length Constants
+
 3.1.  Nominal Groups
 
    This section specifies concrete nominal groups that implement the
@@ -456,7 +485,7 @@ Table of Contents
    |                |  |KEM-1024 |          |        |      |     |   |         |
    +----------------+--+---------+----------+--------+------+-----+---+---------+
 
-                         Table 1: Hybrid KEM Labels
+                         Table 2: Hybrid KEM Labels
 
    [ RFC EDITOR: Please replace "XXXX" above with the number assigned to
    this RFC ]
