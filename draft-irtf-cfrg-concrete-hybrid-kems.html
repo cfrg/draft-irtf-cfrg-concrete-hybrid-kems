@@ -1373,8 +1373,9 @@ def RandomScalar(seed):
 </div>
 <p id="section-3.1.1-7">RandomScalar fails with cryptographically negligible probability, as long as the
 input seed is uniformly random. (The chance of a single rejection is &lt; 2^-32 for
-P-256 and &lt; 2^-192 for P-384. The chance of more than Nreject rejections is thus
-&lt; 2^-128 for P-256 and &lt; 2^-192 for P-384.)<a href="#section-3.1.1-7" class="pilcrow">¶</a></p>
+P-256 and &lt; 2^-192 for P-384. The chance of exhausting the seed (i.e., more than
+<code>Nseed / Nscalar - 1</code> rejections) is thus &lt; 2^-128 for P-256 and &lt; 2^-192 for
+P-384.)<a href="#section-3.1.1-7" class="pilcrow">¶</a></p>
 <p id="section-3.1.1-8">The OS2IP function converts a byte string to a non-negative integer, as
 described in <span>[<a href="#RFC8017" class="cite xref">RFC8017</a>]</span>, assuming big-endian byte order.  The <code>order</code> variable
 represents the order of the curve being used (see Section 3.2.1 of
@@ -1471,7 +1472,7 @@ returning the seed.<a href="#section-3.1.2-3.4.1" class="pilcrow">¶</a></p>
 <code>ElementToSharedSecret(p) -&gt; ss</code>:</dt>
             <dd style="margin-left: 1.5em" id="section-3.1.2-3.6">
               <p id="section-3.1.2-3.6.1">Implemented by the identity function,
-i.e., by outputting P.<a href="#section-3.1.2-3.6.1" class="pilcrow">¶</a></p>
+i.e., by outputting <code>p</code>.<a href="#section-3.1.2-3.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
@@ -1655,7 +1656,7 @@ abstraction from <span>[<a href="#HYBRID-KEMS" class="cite xref">HYBRID-KEMS</a>
           <h4 id="name-sha-3">
 <a href="#section-3.4.1" class="section-number selfRef">3.4.1. </a><a href="#name-sha-3" class="section-name selfRef">SHA-3</a>
           </h4>
-<p id="section-3.4.1-1">The SHA-3 hash function is defined in <span>[<a href="#FIPS202" class="cite xref">FIPS202</a>]</span>.  It produces a 32-byte
+<p id="section-3.4.1-1">The SHA3-256 hash function is defined in <span>[<a href="#FIPS202" class="cite xref">FIPS202</a>]</span>.  It produces a 32-byte
 output, so it is appropriate for use in hybrid KEMs with <code>Nss = 32</code>.<a href="#section-3.4.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1879,16 +1880,16 @@ It has the following components:<a href="#section-4.2-1" class="pilcrow">¶</a><
       <h2 id="name-security-considerations">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-5-1">The Security Considerations section in generic hybrid KEM framework lays out the
-requirements for component algorithms in order for a hybrid KEM constructed
-according to the framework to be secure <span>[<a href="#HYBRID-KEMS" class="cite xref">HYBRID-KEMS</a>]</span>.  In brief:<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">The Security Considerations section in the generic hybrid KEM framework lays
+out the requirements for component algorithms in order for a hybrid KEM
+constructed according to the framework to be secure <span>[<a href="#HYBRID-KEMS" class="cite xref">HYBRID-KEMS</a>]</span>.  In brief:<a href="#section-5-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5-2.1">
           <p id="section-5-2.1.1">A nominal group needs to be one in which the Strong Diffie-Hellman problem is
 hard.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-2.2">
-          <p id="section-5-2.2.1">A KEM need to be IND-CCA secure.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.2.1">A KEM needs to be IND-CCA secure.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-2.3">
           <p id="section-5-2.3.1">When the C2PRI combiner is used (as it is here), the PQ KEM also needs to
@@ -1899,7 +1900,7 @@ satisfy the C2PRI property.<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
 attacker.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-5-2.5">
-          <p id="section-5-2.5.1">A PRG needs to be a secure pseudo-random generator<a href="#section-5-2.5.1" class="pilcrow">¶</a></p>
+          <p id="section-5-2.5.1">A PRG needs to be a secure pseudo-random generator.<a href="#section-5-2.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="section-5-3">The components used in this document meet these requirements:<a href="#section-5-3" class="pilcrow">¶</a></p>
@@ -2146,12 +2147,13 @@ key generation followed by an encapsulation:<a href="#appendix-B-1" class="pilcr
 specifications).  The <code>encapsulation_key</code> and <code>ciphertext</code> fields reflect the
 concatenated encapsulation keys and ciphertexts (in (PQ, T) order) called for in
 the hybrid KEM specifications.<a href="#appendix-B-3" class="pilcrow">¶</a></p>
-<p id="appendix-B-4">The <code>decapsulation_key_pq</code> values are ML-KEM expanded private keys in the format
-defined by <span>[<a href="#FIPS203" class="cite xref">FIPS203</a>]</span>.  The <code>decapsulation_key_t</code> values for X25519 are simply
+<p id="appendix-B-4">The <code>decapsulation_key_pq</code> values are 64-byte ML-KEM seeds, from which the
+expanded ML-KEM key pair can be derived as <code>KeyGen_internal(seed[0:32], seed[32:64])</code> (see
+<a href="#mlkem" class="auto internal xref">Section 3.2.1</a>).  The <code>decapsulation_key_t</code> values for X25519 are simply
 opaque 32-byte strings.  The <code>decapsulation_key_t</code> values for the NIST curves
 are big-endian integers reflecting the private scalar value for the private key.
-This format is identical to the <code>privateKey</code> value used in the PKCS#8 format for
-private keys <span>[<a href="#RFC5915" class="cite xref">RFC5915</a>]</span>.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+This format is identical to the <code>privateKey</code> field of the ECPrivateKey structure
+defined in <span>[<a href="#RFC5915" class="cite xref">RFC5915</a>]</span>.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
 <div id="mlkem768-p256-1">
 <section id="appendix-B.1">
         <h3 id="name-mlkem768-p256-2">
@@ -6261,8 +6263,8 @@ shared_secret = 3722070676e89cc0c97613a0207dbd89222219920caf5e9a
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
 <p id="appendix-C-1">Thanks to Chris Wood and Britta Hale for contributions to early versions of this
-document. Thanks to Filippo Valsorda for the ASCII art labels for the
-non-X-Wing hybrid KEMs. Thanks to Mike Ounsworth, Bas Westerbaan, and Chris
+document. Thanks to Filippo Valsorda for "long seed" approach to rejection sampling.
+Thanks to Mike Ounsworth, Bas Westerbaan, and Chris
 Patton for independent validation of the test vectors.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 </section>
 </div>
