@@ -5,12 +5,16 @@ on:
     branches: [ main ]
     paths:
       - 'test-vectors.json'
+      - 'negative-test-vectors.json'
+      - 'test-vector-verification/**'
       - 'reference-implementation/**'
       - '.github/workflows/ci.yml'
   pull_request:
     branches: [ main ]
     paths:
       - 'test-vectors.json'
+      - 'negative-test-vectors.json'
+      - 'test-vector-verification/**'
       - 'reference-implementation/**'
       - '.github/workflows/ci.yml'
 
@@ -51,3 +55,17 @@ jobs:
     - name: Verify test vectors
       run: cargo run --bin verify_vectors -- ../test-vectors.json
       working-directory: ./reference-implementation
+
+    - name: Verify negative test vectors
+      run: cargo run --bin negative_vectors -- verify ../negative-test-vectors.json
+      working-directory: ./reference-implementation
+
+    - name: Install Go toolchain
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.26'
+        cache: false
+
+    - name: Verify test vectors with an independent implementation
+      run: go run . ../test-vectors.json ../negative-test-vectors.json
+      working-directory: ./test-vector-verification

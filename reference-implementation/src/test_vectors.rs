@@ -65,7 +65,7 @@ pub struct HybridKemTestVector {
 }
 
 /// The operation that a pseudorandom test input is used for
-enum Purpose {
+pub(crate) enum Purpose {
     Generate,
     Encaps,
 }
@@ -81,7 +81,7 @@ impl AsRef<str> for Purpose {
 
 /// Generate non-repeating pseudorandom inputs, so that reading the wrong bytes, or reading the
 /// right bytes in the wrong order, changes the result of the operation.
-fn random(purpose: Purpose, index: u8, size: usize) -> Vec<u8> {
+pub(crate) fn random(purpose: Purpose, index: u8, size: usize) -> Vec<u8> {
     let mut randomness = vec![0; size];
     let input = [b"Hybrid KEM Test", purpose.as_ref().as_bytes(), &[index]].concat();
     Shake256::generate(&input, &mut randomness);
