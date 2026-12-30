@@ -34,13 +34,13 @@ use concrete_hybrid_kem::{MlKem768X25519, kem::Kem};
 
 // Generate a keypair
 let mut rng = rand::rng();
-let (private_key, public_key, _subkeys) = MlKem768X25519::generate_key_pair(&mut rng);
+let (private_key, public_key, _subkeys) = MlKem768X25519::generate_key_pair(&mut rng)?;
 
 // Encapsulate to generate a shared secret
-let (shared_secret_sender, ciphertext) = MlKem768X25519::encaps(&public_key, &mut rng);
+let (shared_secret_sender, ciphertext) = MlKem768X25519::encaps(&public_key, &mut rng)?;
 
 // Decapsulate to recover the shared secret
-let shared_secret_receiver = MlKem768X25519::decaps(&private_key, &ciphertext);
+let shared_secret_receiver = MlKem768X25519::decaps(&private_key, &ciphertext)?;
 
 assert_eq!(shared_secret_sender, shared_secret_receiver);
 ```

@@ -1,7 +1,8 @@
+use crate::error::Error;
 use hybrid_array::typenum::Unsigned;
 use ml_kem::{
-    kem::{Decapsulate, Encapsulate},
     EncapsulateDeterministic, EncodedSizeUser, KemCore,
+    kem::{Decapsulate, Encapsulate},
 };
 use rand::{CryptoRng, Rng};
 
@@ -27,13 +28,18 @@ pub trait Kem: SeedSize + SharedSecretSize {
     // Additional information about derived keys (e.g., subkeys)
     type KeyInfo;
 
-    fn derive_key_pair(seed: &[u8]) -> (DecapsulationKey, EncapsulationKey, Self::KeyInfo);
-    fn encaps(ek: &EncapsulationKey, rng: &mut impl CryptoRng) -> (SharedSecret, Ciphertext);
-    fn decaps(dk: &DecapsulationKey, ct: &Ciphertext) -> SharedSecret;
+    fn derive_key_pair(
+        seed: &[u8],
+    ) -> Result<(DecapsulationKey, EncapsulationKey, Self::KeyInfo), Error>;
+    fn encaps(
+        ek: &EncapsulationKey,
+        rng: &mut impl CryptoRng,
+    ) -> Result<(SharedSecret, Ciphertext), Error>;
+    fn decaps(dk: &DecapsulationKey, ct: &Ciphertext) -> Result<SharedSecret, Error>;
 
     fn generate_key_pair(
         rng: &mut impl CryptoRng,
-    ) -> (DecapsulationKey, EncapsulationKey, Self::KeyInfo) {
+    ) -> Result<(DecapsulationKey, EncapsulationKey, Self::KeyInfo), Error> {
         let mut seed = vec![0; Self::SEED_SIZE];
         rng.fill(seed.as_mut_slice());
         Self::derive_key_pair(&seed)
@@ -43,7 +49,10 @@ pub trait Kem: SeedSize + SharedSecretSize {
 pub trait EncapsDerand: Kem {
     const RANDOMNESS_SIZE: usize;
 
-    fn encaps_derand(ek: &EncapsulationKey, randomness: &[u8]) -> (SharedSecret, Ciphertext);
+    fn encaps_derand(
+        ek: &EncapsulationKey,
+        randomness: &[u8],
+    ) -> Result<(SharedSecret, Ciphertext), Error>;
 }
 
 /// Marker trait for traditional KEMs
@@ -55,6 +64,22 @@ pub trait PqKem: Kem {}
 macro_rules! define_ml_kem {
     ($mlkem:ident, $params:ty) => {
         pub struct $mlkem;
+
+        impl $mlkem {
+            // The encapsulation key check in Section 7.2 of FIPS 203.  Decoding reduces
+            // coefficients modulo q, so a key with an out-of-range coefficient does not
+            // re-encode to the same value.
+            fn check_encapsulation_key(
+                ek: &EncapsulationKey,
+            ) -> Result<ml_kem::kem::EncapsulationKey<$params>, Error> {
+                let encoded = ek.as_slice().try_into().map_err(|_| Error::InvalidLength)?;
+                let ek_inner = ml_kem::kem::EncapsulationKey::<$params>::from_bytes(encoded);
+                if ek_inner.as_bytes().as_slice() != ek.as_slice() {
+                    return Err(Error::InvalidEncapsulationKey);
+                }
+                Ok(ek_inner)
+            }
+        }
 
         // Implementation of the bis traits
         impl SeedSize for $mlkem {
@@ -75,27 +100,21 @@ macro_rules! define_ml_kem {
 
             fn derive_key_pair(
                 seed: &[u8],
-            ) -> (
-                DecapsulationKey,
-                EncapsulationKey,
-                Self::KeyInfo,
-            ) {
+            ) -> Result<(DecapsulationKey, EncapsulationKey, Self::KeyInfo), Error> {
                 use ml_kem::$mlkem;
 
                 assert_eq!(seed.len(), Self::SEED_SIZE);
                 let (_dk_inner, ek_inner) = $mlkem::from_seed(seed.try_into().unwrap());
 
                 let ek = ek_inner.as_bytes().as_slice().to_vec();
-                (seed.to_vec(), ek, ())
+                Ok((seed.to_vec(), ek, ()))
             }
 
             fn encaps(
                 ek: &EncapsulationKey,
                 rng: &mut impl rand::CryptoRng,
-            ) -> (SharedSecret, Ciphertext) {
-                assert_eq!(ek.len(), Self::ENCAPSULATION_KEY_SIZE);
-                let ek_inner: ml_kem::kem::EncapsulationKey<$params> =
-                    ml_kem::kem::EncapsulationKey::from_bytes(ek.as_slice().try_into().expect("Invalid EK size"));
+            ) -> Result<(SharedSecret, Ciphertext), Error> {
+                let ek_inner = $mlkem::check_encapsulation_key(ek)?;
                 let (ct_inner, ss_inner) = ek_inner
                     .encapsulate(rng)
                     .expect("Encapsulation failed");
@@ -103,17 +122,19 @@ macro_rules! define_ml_kem {
                 let ss = ss_inner.as_slice().to_vec();
                 let ct = ct_inner.as_slice().to_vec();
 
-                (ss, ct)
+                Ok((ss, ct))
             }
 
             fn decaps(
                 dk: &DecapsulationKey,
                 ct: &Ciphertext,
-            ) -> SharedSecret {
+            ) -> Result<SharedSecret, Error> {
                 use ml_kem::$mlkem;
 
                 assert_eq!(dk.len(), Self::DECAPSULATION_KEY_SIZE);
-                assert_eq!(ct.len(), Self::CIPHERTEXT_SIZE);
+                if ct.len() != Self::CIPHERTEXT_SIZE {
+                    return Err(Error::InvalidLength);
+                }
                 let (dk_inner, _ek_inner) = $mlkem::from_seed(dk.as_slice().try_into().unwrap());
 
                 let ct_inner = ml_kem::Ciphertext::<$mlkem>::try_from(ct.as_slice()).expect("Invalid CT");
@@ -121,7 +142,7 @@ macro_rules! define_ml_kem {
                     .decapsulate(&ct_inner)
                     .expect("Decapsulation failed");
 
-                ss_inner.as_slice().to_vec()
+                Ok(ss_inner.as_slice().to_vec())
             }
         }
 
@@ -133,19 +154,12 @@ macro_rules! define_ml_kem {
             fn encaps_derand(
                 ek: &EncapsulationKey,
                 randomness: &[u8],
-            ) -> (SharedSecret, Ciphertext) {
-                assert_eq!(
-                    ek.len(),
-                    <Self as Kem>::ENCAPSULATION_KEY_SIZE
-                );
+            ) -> Result<(SharedSecret, Ciphertext), Error> {
                 assert_eq!(randomness.len(), Self::RANDOMNESS_SIZE);
 
                 let m = ml_kem::B32::try_from(randomness).expect("Invalid randomness length");
 
-                let ek_inner: ml_kem::kem::EncapsulationKey<$params> =
-                    ml_kem::kem::EncapsulationKey::from_bytes(
-                        ek.as_slice().try_into().expect("Invalid EK size"),
-                    );
+                let ek_inner = $mlkem::check_encapsulation_key(ek)?;
                 let (ct_inner, ss_inner) = ek_inner
                     .encapsulate_deterministic(&m)
                     .expect("Deterministic encapsulation failed");
@@ -153,7 +167,7 @@ macro_rules! define_ml_kem {
                 let ct = ct_inner.as_slice().to_vec();
                 let ss = ss_inner.as_slice().to_vec();
 
-                (ss, ct)
+                Ok((ss, ct))
             }
         }
     }
@@ -174,8 +188,8 @@ pub mod test {
             .collect();
 
         // Test deterministic key derivation
-        let (dk1, ek1, _) = K::derive_key_pair(&seed);
-        let (dk2, ek2, _) = K::derive_key_pair(&seed);
+        let (dk1, ek1, _) = K::derive_key_pair(&seed).unwrap();
+        let (dk2, ek2, _) = K::derive_key_pair(&seed).unwrap();
 
         assert_eq!(
             ek1, ek2,
@@ -206,10 +220,10 @@ pub mod test {
         // Generate key pair
         let mut seed = vec![0u8; K::SEED_SIZE];
         rng.fill(seed.as_mut_slice());
-        let (dk, ek, _) = K::derive_key_pair(&seed);
+        let (dk, ek, _) = K::derive_key_pair(&seed).unwrap();
 
         // Test encapsulation
-        let (ss1, ct) = K::encaps(&ek, &mut rng);
+        let (ss1, ct) = K::encaps(&ek, &mut rng).unwrap();
 
         // Test sizes
         assert_eq!(ct.len(), K::CIPHERTEXT_SIZE, "Ciphertext size mismatch");
@@ -220,7 +234,7 @@ pub mod test {
         );
 
         // Test decapsulation
-        let ss2 = K::decaps(&dk, &ct);
+        let ss2 = K::decaps(&dk, &ct).unwrap();
 
         assert_eq!(
             ss1, ss2,
@@ -228,8 +242,8 @@ pub mod test {
         );
 
         // Test that different encapsulations produce different ciphertexts (with very high probability)
-        let (_ss3, ct3) = K::encaps(&ek, &mut rng);
-        let (_ss4, ct4) = K::encaps(&ek, &mut rng);
+        let (_ss3, ct3) = K::encaps(&ek, &mut rng).unwrap();
+        let (_ss4, ct4) = K::encaps(&ek, &mut rng).unwrap();
 
         // With proper randomness, ciphertexts should be different
         assert_ne!(
@@ -241,14 +255,14 @@ pub mod test {
     pub fn test_deterministic_encaps<K: Kem + EncapsDerand>() {
         // Generate key pair
         let seed = vec![1u8; K::SEED_SIZE];
-        let (dk, ek, _) = K::derive_key_pair(&seed);
+        let (dk, ek, _) = K::derive_key_pair(&seed).unwrap();
 
         // Create deterministic randomness
         let randomness = vec![42u8; K::RANDOMNESS_SIZE];
 
         // Test deterministic encapsulation
-        let (ss1, ct1) = K::encaps_derand(&ek, &randomness);
-        let (ss2, ct2) = K::encaps_derand(&ek, &randomness);
+        let (ss1, ct1) = K::encaps_derand(&ek, &randomness).unwrap();
+        let (ss2, ct2) = K::encaps_derand(&ek, &randomness).unwrap();
 
         assert_eq!(
             ct1, ct2,
@@ -268,7 +282,7 @@ pub mod test {
         );
 
         // Test that it decapsulates correctly
-        let ss3 = K::decaps(&dk, &ct1);
+        let ss3 = K::decaps(&dk, &ct1).unwrap();
 
         assert_eq!(
             ss1, ss3,
@@ -277,7 +291,7 @@ pub mod test {
 
         // Test that different randomness produces different outputs
         let randomness2 = vec![43u8; K::RANDOMNESS_SIZE];
-        let (ss4, ct4) = K::encaps_derand(&ek, &randomness2);
+        let (ss4, ct4) = K::encaps_derand(&ek, &randomness2).unwrap();
 
         assert_ne!(
             ct1, ct4,
@@ -293,6 +307,37 @@ pub mod test {
         test_deterministic_derivation::<K>();
         test_roundtrip::<K>();
         test_deterministic_encaps::<K>();
+    }
+
+    fn test_invalid_encapsulation_key<K: Kem + EncapsDerand>() {
+        let (_dk, ek, _) = K::derive_key_pair(&vec![0; K::SEED_SIZE]).unwrap();
+        let randomness = vec![0; K::RANDOMNESS_SIZE];
+
+        // Set the first coefficient to 0xfff, which is greater than q
+        let mut bad = ek.clone();
+        bad[0] = 0xff;
+        bad[1] |= 0x0f;
+        assert_eq!(
+            K::encaps_derand(&bad, &randomness),
+            Err(Error::InvalidEncapsulationKey)
+        );
+        assert_eq!(
+            K::encaps(&bad, &mut rand::rng()),
+            Err(Error::InvalidEncapsulationKey)
+        );
+
+        let short = ek[1..].to_vec();
+        assert_eq!(
+            K::encaps_derand(&short, &randomness),
+            Err(Error::InvalidLength)
+        );
+    }
+
+    #[test]
+    fn invalid_encapsulation_key() {
+        test_invalid_encapsulation_key::<MlKem512>();
+        test_invalid_encapsulation_key::<MlKem768>();
+        test_invalid_encapsulation_key::<MlKem1024>();
     }
 
     #[test]

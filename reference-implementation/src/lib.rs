@@ -3,6 +3,9 @@
 //! This crate provides reference implementations of concrete hybrid Key Encapsulation
 //! Mechanisms (KEMs) as described in draft-irtf-cfrg-concrete-hybrid-kems.
 
+/// Errors
+pub mod error;
+
 /// Nominal groups
 pub mod group;
 
@@ -152,5 +155,64 @@ mod test {
                 i
             );
         }
+    }
+
+    // Every low-order X25519 input is rejected by both encapsulation and decapsulation
+    #[test]
+    fn mlkem768_x25519_all_zero_rejected() {
+        use error::Error;
+        use group::test::X25519_LOW_ORDER;
+        use kem::{EncapsDerand, Kem, MlKem768};
+
+        let randomness = vec![1; MlKem768X25519::RANDOMNESS_SIZE];
+        let (dk, ek, _) = MlKem768X25519::derive_key_pair(&[0; 32]).unwrap();
+        let (_ss, ct) = MlKem768X25519::encaps_derand(&ek, &randomness).unwrap();
+
+        for point in X25519_LOW_ORDER {
+            for top_bit in [0x00, 0x80] {
+                let mut point = point;
+                point[31] |= top_bit;
+
+                let mut bad_ek = ek.clone();
+                bad_ek[MlKem768::ENCAPSULATION_KEY_SIZE..].copy_from_slice(&point);
+                let result = MlKem768X25519::encaps_derand(&bad_ek, &randomness);
+                assert_eq!(result, Err(Error::AllZeroSharedSecret));
+                let result = MlKem768X25519::encaps(&bad_ek, &mut rand::rng());
+                assert_eq!(result, Err(Error::AllZeroSharedSecret));
+
+                let mut bad_ct = ct.clone();
+                bad_ct[MlKem768::CIPHERTEXT_SIZE..].copy_from_slice(&point);
+                let result = MlKem768X25519::decaps(&dk, &bad_ct);
+                assert_eq!(result, Err(Error::AllZeroSharedSecret));
+            }
+        }
+    }
+
+    // Invalid NIST curve points are rejected by both encapsulation and decapsulation
+    fn test_invalid_point<K: kem::Kem + kem::EncapsDerand>() {
+        let randomness = vec![1; K::RANDOMNESS_SIZE];
+        let (dk, ek, _) = K::derive_key_pair(&vec![0; K::SEED_SIZE]).unwrap();
+        let (_ss, ct) = K::encaps_derand(&ek, &randomness).unwrap();
+
+        let mut bad_ek = ek.clone();
+        *bad_ek.last_mut().unwrap() ^= 1;
+        let result = K::encaps_derand(&bad_ek, &randomness);
+        assert_eq!(result, Err(error::Error::InvalidElement));
+
+        let mut bad_ct = ct.clone();
+        *bad_ct.last_mut().unwrap() ^= 1;
+        assert_eq!(K::decaps(&dk, &bad_ct), Err(error::Error::InvalidElement));
+
+        // Truncated inputs
+        let result = K::encaps_derand(&ek[1..].to_vec(), &randomness);
+        assert_eq!(result, Err(error::Error::InvalidLength));
+        let result = K::decaps(&dk, &ct[1..].to_vec());
+        assert_eq!(result, Err(error::Error::InvalidLength));
+    }
+
+    #[test]
+    fn invalid_points_rejected() {
+        test_invalid_point::<MlKem768P256>();
+        test_invalid_point::<MlKem1024P384>();
     }
 }

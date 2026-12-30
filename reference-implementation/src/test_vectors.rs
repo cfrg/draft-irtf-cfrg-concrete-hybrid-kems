@@ -1,5 +1,6 @@
 //! Test vector data structures for serialization
 
+use crate::error::Error;
 use crate::group::{NominalGroup, P256};
 use crate::hybrid::HybridKem;
 use crate::kem::{EncapsDerand, MlKem768, SeedSize};
@@ -21,11 +22,18 @@ const P256_KEYGEN_REJECTION_SEED: [u8; 32] =
 /// An enumeration of the ways test vector validation can fail
 #[derive(Debug)]
 pub enum VerifyError {
+    Kem(Error),
     EncapsulationKey(Vec<u8>, Vec<u8>),
     DecapsulationKey(Vec<u8>, Vec<u8>),
     Ciphertext(Vec<u8>, Vec<u8>),
     SharedSecretEncaps(Vec<u8>, Vec<u8>),
     SharedSecretDecaps(Vec<u8>, Vec<u8>),
+}
+
+impl From<Error> for VerifyError {
+    fn from(err: Error) -> Self {
+        VerifyError::Kem(err)
+    }
 }
 
 /// Test vector for a hybrid KEM instance
@@ -110,8 +118,8 @@ impl HybridKemTestVector {
     }
 
     fn generate_from<K: HybridKem>(seed: Vec<u8>, randomness: Vec<u8>) -> Self {
-        let (dk, ek, info) = K::derive_key_pair(&seed);
-        let (ss, ct) = K::encaps_derand(&ek, &randomness);
+        let (dk, ek, info) = K::derive_key_pair(&seed).expect("Key generation failed");
+        let (ss, ct) = K::encaps_derand(&ek, &randomness).expect("Encapsulation failed");
 
         HybridKemTestVector {
             seed,
@@ -127,7 +135,7 @@ impl HybridKemTestVector {
 
     pub fn verify<K: HybridKem>(&self) -> Result<(), VerifyError> {
         // Verify deterministic key generation
-        let (dk, ek, _) = K::derive_key_pair(&self.seed);
+        let (dk, ek, _) = K::derive_key_pair(&self.seed)?;
 
         if dk != self.decapsulation_key {
             return Err(VerifyError::DecapsulationKey(
@@ -144,7 +152,7 @@ impl HybridKemTestVector {
         }
 
         // Verify deterministic encapsulation
-        let (ss, ct) = K::encaps_derand(&ek, &self.randomness);
+        let (ss, ct) = K::encaps_derand(&ek, &self.randomness)?;
 
         if ct != self.ciphertext {
             return Err(VerifyError::Ciphertext(ct, self.ciphertext.clone()));
@@ -158,7 +166,7 @@ impl HybridKemTestVector {
         }
 
         // Verify decapsulation consistency
-        let ss = K::decaps(&dk, &ct);
+        let ss = K::decaps(&dk, &ct)?;
 
         if ss != self.shared_secret {
             return Err(VerifyError::SharedSecretDecaps(
@@ -244,7 +252,7 @@ mod tests {
         // The third candidate is the one that is used
         let seed_t = &vector.randomness[MlKem768::RANDOMNESS_SIZE..];
         let scalar = seed_t[64..96].to_vec();
-        let ct_t = P256::exp(&P256::generator(), &scalar);
+        let ct_t = P256::exp(&P256::generator(), &scalar).unwrap();
         assert!(vector.ciphertext.ends_with(&ct_t));
     }
 
