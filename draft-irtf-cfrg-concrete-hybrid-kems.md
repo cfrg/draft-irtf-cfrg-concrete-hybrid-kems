@@ -252,7 +252,7 @@ def RandomScalar(seed):
   return sk
 ~~~
 
-RandomScalar effectively implements rejection sampling, drawing candidates from
+RandomScalar implements rejection sampling, drawing candidates from
 successive slices of `seed`.  The length of `seed` is `Nseed`, which is set to a
 multiple of `Nscalar` such that `seed` provides enough candidates that rejection
 sampling fails with cryptographically negligible probability. The following
