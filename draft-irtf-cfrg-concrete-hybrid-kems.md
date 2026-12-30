@@ -183,6 +183,23 @@ groups and KEM instances used for concrete hybrid KEM instances, specified in
 line with the abstraction from {{HYBRID-KEMS}}. {{nominal-groups}} defines
 the concrete nominal groups, and {{nominal-kems}} defines the nominal KEMs.
 
+{{length-constants}} summarizes the constants from {{HYBRID-KEMS}} that describe
+the lengths, in bytes, of the values used by these components and by the hybrid
+KEMs built from them.
+
+| Constant  | Defined for | Length of                                        |
+|===========|=============|==================================================|
+| `Nseed`   | Group, KEM  | Input to `RandomScalar` or `DeriveKeyPair`       |
+| `Nscalar` | Group       | Scalar                                           |
+| `Nelem`   | Group       | Serialized group element                         |
+| `Nek`     | KEM         | Encapsulation key                                |
+| `Ndk`     | KEM         | Decapsulation key                                |
+| `Nct`     | KEM         | Ciphertext                                       |
+| `Nss`     | Group, KEM  | Shared secret                                    |
+| `Nrandom` | Group, KEM  | Randomness used in deterministic encapsulation   |
+| `Nout`    | PRG, KDF    | Output                                           |
+{: #length-constants title="Length Constants" }
+
 ## Nominal Groups {#nominal-groups}
 
 This section specifies concrete nominal groups that implement the abstraction
