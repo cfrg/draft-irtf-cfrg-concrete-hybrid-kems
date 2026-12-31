@@ -43,7 +43,8 @@ normative:
 
 informative:
   ABH+21:
-    title: "Analysing the HPKE standard."
+    title: "Analysing the HPKE Standard"
+    target: https://eprint.iacr.org/2020/1499
     date: April, 2021
     author:
       -
@@ -71,14 +72,6 @@ informative:
         fullname: Christian Majenz
       -
         fullname: Saliha Tokat
-  ANSIX9.62:
-    title: "Public Key Cryptography for the Financial Services Industry: the Elliptic Curve Digital Signature Algorithm (ECDSA)"
-    date: Nov, 2005
-    seriesinfo:
-      "ANS": X9.62-2005
-    author:
-      -
-        org: ANSI
   BDP+08:
     title: "On the Indifferentiability of the Sponge Construction"
     target: https://www.iacr.org/archive/eurocrypt2008/49650180/49650180.pdf
@@ -108,7 +101,6 @@ informative:
     title: "X-Wing: The Hybrid KEM You’ve Been Looking For"
     target: https://eprint.iacr.org/2024/039.pdf
     date: 2024
-  XWING-SPEC: I-D.connolly-cfrg-xwing-kem
   CDM23:
     title: "Keeping Up with the KEMs: Stronger Security Notions for KEMs and automated analysis of KEM-based protocols"
     target: https://eprint.iacr.org/2023/1933.pdf
@@ -126,16 +118,6 @@ informative:
         ins: N. Medinger
         name: Niklas Medinger
         org: CISPA Helmholtz Center for Information Security
-  KSMW2024:
-    target: https://eprint.iacr.org/2024/1233
-    title: "Binding Security of Implicitly-Rejecting KEMs and Application to BIKE and HQC"
-    author:
-      -
-        ins: J. Kraemer
-      -
-        ins: P. Struck
-      -
-        ins: M. Weishaupl
 
 
 --- abstract
@@ -224,7 +206,8 @@ The Nominal Group algorithms are the same for both groups:
 `Exp(p, x) -> q`:
 : This function computes scalar multiplication between the
   input element (or point) `p` and the scalar `x`, according to the group law
-  for the curve specified in {{SP800-186}}.
+  for the curve specified in {{SP800-186}}.  It raises an error if `p` is not a
+  valid element, as described below.
 
 `RandomScalar(seed) -> k`:
 : Implemented using rejection sampling from a seed,
@@ -234,6 +217,14 @@ The Nominal Group algorithms are the same for both groups:
 : The shared secret is the X coordinate of
   the elliptic curve point `p`, encoded as an `Nss`-byte string using the
   Field-Element-to-Octet-String function in {{SEC1}}.
+
+`Exp` MUST verify that `p` is the uncompressed encoding of a point on the curve,
+and raise an error if any of the following is false:
+
+* The length of `p` is `Nelem`.
+* The first byte of `p` is 0x04.
+* Both encoded coordinates are less than the prime that defines the field.
+* The coordinates satisfy the curve equation.
 
 Given a seed, the RandomScalar algorithm is defined as follows:
 
@@ -411,6 +402,10 @@ The KEM constants for ML-KEM-1024 are as follows:
 : 32
 {:compact}
 
+`Encaps` raises an error if `ek` fails the encapsulation key check in Section 7.2
+of {{FIPS203}}.  `Decaps` is implicitly rejecting: Given an invalid ciphertext of
+length `Nct`, it returns a pseudorandom shared secret, not an error.
+
 ## Concrete PRG instances {#prgs}
 
 This section specifies concrete PRG instances that implement the PRG
@@ -444,8 +439,7 @@ MLKEM768-P256:
 
 MLKEM768-X25519:
 : A hybrid KEM composing ML-KEM-768 and Curve25519 using the CG framework, with
-  SHAKE256 as the PRG and SHA3-256 as the KDF. This construction is identical
-  to the X-Wing construction in {{XWING-SPEC}}.
+  SHAKE256 as the PRG and SHA3-256 as the KDF.
 
 MLKEM1024-P384:
 : A hybrid KEM composing ML-KEM-1024 and P-384 using the CG framework, with
@@ -488,7 +482,7 @@ The KEM constants for the resulting hybrid KEM are as follows:
 ## MLKEM768-X25519
 
 This hybrid KEM combines ML-KEM-768 with X25519 using the CG framework from
-{{HYBRID-KEMS}}. It is identical to the X-Wing construction from {{XWING-SPEC}}.
+{{HYBRID-KEMS}}.
 If the output of X25519 is the all-zero value ({{group-curve25519}}), then Encaps
 and Decaps raise an error, without invoking the KDF.
 It has the following components:
@@ -546,15 +540,33 @@ The following constants for the hybrid KEM are also defined:
 : 32
 {:compact}
 
+## Error Handling {#error-handling}
+
+The hybrid KEMs in this document handle errors as specified in {{HYBRID-KEMS}}: If
+any step of a hybrid KEM algorithm raises an error, the algorithm raises an error
+and returns no output.  {{errors-table}} lists the steps that can fail, in addition
+to the length checks on encapsulation keys and ciphertexts.
+
+| Step                    | Instances                      | Algorithms             | Cause                                         |
+|=========================|================================|========================|===============================================|
+| `KEM_PQ.Encaps`         | All                            | Encaps                 | `ek_PQ` fails the check in {{FIPS203}}        |
+| `Exp`                   | MLKEM768-P256, MLKEM1024-P384  | Encaps, Decaps         | `ek_T` or `ct_T` is not a valid point         |
+| `ElementToSharedSecret` | MLKEM768-X25519                | Encaps, Decaps         | X25519 output is the all-zero value           |
+| `RandomScalar`          | MLKEM768-P256, MLKEM1024-P384  | All                    | All candidates are rejected                   |
+{: #errors-table title="Steps that can raise an error" }
+
 # Security Considerations
 
 The Security Considerations section in the generic hybrid KEM framework lays
 out the requirements for component algorithms in order for a hybrid KEM
 constructed according to the framework to be secure {{HYBRID-KEMS}}.  In brief:
 
-* A nominal group needs to be one in which the Strong Diffie-Hellman problem is
-  hard.
+* A nominal group needs to be one in which the strong Diffie-Hellman problem over
+  shared-secret encodings is hard.
 * A KEM needs to be IND-CCA secure.
+* Applied to a uniformly random seed, `DeriveKeyPair` needs to produce key pairs
+  distributed as those from `GenerateKeyPair`, and `RandomScalar` needs to produce
+  uniformly distributed scalars.
 * When the C2PRI combiner is used (as it is here), the PQ KEM also needs to
   satisfy the C2PRI property.
 * KDFs need to be indifferentiable from a random oracle, even by a quantum
@@ -563,8 +575,20 @@ constructed according to the framework to be secure {{HYBRID-KEMS}}.  In brief:
 
 The components used in this document meet these requirements:
 
-* The security of X25519, P-256, and P-384 as nominal groups is shown in
-  {{ABH+21}}.
+* The strong Diffie-Hellman problem is shown to be hard for X25519, P-256, and P-384
+  in {{ABH+21}}.  {{HYBRID-KEMS}} extends this to the problem over shared-secret
+  encodings for groups where each encoding has at most `k` preimages under
+  `ElementToSharedSecret`, and these are easy to compute.  For P-256 and P-384,
+  `k = 2`: The preimages of an X coordinate are the points `(x, y)` and `(x, -y)`,
+  or there are none if `x` is not the X coordinate of a point on the curve.  For
+  Curve25519, `k = 1`: `ElementToSharedSecret` is the identity function, except that
+  it rejects the all-zero value, which thus has no preimage.
+* For ML-KEM, `GenerateKeyPair` is by definition `DeriveKeyPair` applied to a
+  uniformly random seed {{FIPS203}}.
+* For P-256 and P-384, the output of `RandomScalar` is uniform over the integers from
+  1 to `order - 1`, except with the negligible probability that it fails
+  ({{random-scalar-table}}).  For Curve25519, `RandomScalar` returns the uniformly
+  random 32-byte seed itself, which X25519 then clamps.
 * ML-KEM is shown to be IND-CCA in {{https://eprint.iacr.org/2024/843}} and
   shown to be C2PRI in {{XWING}}.
 * The sponge construction used by SHA3-256 is shown to be indifferentiable from a
@@ -573,6 +597,18 @@ The components used in this document meet these requirements:
 * Since SHAKE256 is built on the same sponge construction as SHA3-256, it is
   also indifferentiable from a random oracle, which is a sufficient condition
   for being a secure pseudorandom generator.
+
+## Explicit Rejection
+
+All three instances are explicitly rejecting KEMs, as defined in {{HYBRID-KEMS}},
+because their Decaps algorithms raise errors for some ciphertexts of length `Nct`
+({{error-handling}}).  For an honestly generated decapsulation key, whether Decaps
+raises an error depends only on the ciphertext, so an error reveals nothing about the
+key.
+
+The absence of an error does not mean that a ciphertext is valid.  If only the ML-KEM
+component of a ciphertext is invalid, then Decaps returns a pseudorandom shared
+secret, because ML-KEM is implicitly rejecting.
 
 ## Rejection of All-Zero X25519 Outputs
 
@@ -583,6 +619,28 @@ is all-zero exactly when `ct_T` encodes a point of small order, regardless of
 the scalar.  It is thus also possible to implement the zero-output check by
 comparing the public input to X25519 (`ek_T` in Encaps or `ct_T` in Decaps) to
 the fourteen possible encodings of small-order points.
+
+## Binding Properties
+
+{{HYBRID-KEMS}} analyzes the LEAK-BIND-K-PK and LEAK-BIND-K-CT properties {{CDM23}} of
+the CG framework.  The instances in this document use CG with decapsulation keys in
+seed format, for which the results are as follows:
+
+* LEAK-BIND-K-PK, and LEAK-BIND-K-CT with two distinct key pairs, hold in the standard
+  model, given a secure PRG and a collision-resistant KDF.  They do not depend on any
+  binding property of ML-KEM.
+* LEAK-BIND-K-CT with a single key pair holds when the PRG (here, SHAKE256) is modeled
+  as a programmable random oracle, and ML-KEM is LEAK-BIND-K-CT with its decapsulation
+  key in seed format.  No standard-model proof is known for this case.
+
+ML-KEM meets the latter requirement as long as it is hard to find collisions among the
+shared secrets output by the hash functions G and J in {{FIPS203}}.  With a single key
+pair, distinct ciphertexts cause Decaps to compute the shared secret from distinct
+inputs to these functions, even if the attacker knows the seed.
+
+Neither this document nor {{HYBRID-KEMS}} claims any MAL-BIND property, where the
+attacker chooses the decapsulation key.  ML-KEM with expanded decapsulation keys is
+neither MAL-BIND-K-CT nor MAL-BIND-K-PK {{SCHMIEG2024}}.
 
 # IANA Considerations
 
