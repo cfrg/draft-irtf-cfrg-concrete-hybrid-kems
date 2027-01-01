@@ -1,7 +1,7 @@
 //! Generate, verify, and convert to Markdown the test vectors for inputs that must be rejected
 
 use concrete_hybrid_kem::{
-    MlKem768P256, MlKem768X25519, MlKem1024P384,
+    MlKem768P256, MlKem768X25519, MlKem1024P384, MlKem1024P521,
     hybrid::HybridKem,
     negative_vectors::{Input, NegativeTestVector, NegativeTestVectors},
 };
@@ -21,6 +21,7 @@ fn main() {
                 verify::<MlKem768P256>("MLKEM768-P256", &vectors.mlkem768_p256),
                 verify::<MlKem768X25519>("MLKEM768-X25519", &vectors.mlkem768_x25519),
                 verify::<MlKem1024P384>("MLKEM1024-P384", &vectors.mlkem1024_p384),
+                verify::<MlKem1024P521>("MLKEM1024-P521", &vectors.mlkem1024_p521),
             ];
             if ok.contains(&false) {
                 process::exit(1);
@@ -31,6 +32,7 @@ fn main() {
             markdown("MLKEM768-P256", &vectors.mlkem768_p256);
             markdown("MLKEM768-X25519", &vectors.mlkem768_x25519);
             markdown("MLKEM1024-P384", &vectors.mlkem1024_p384);
+            markdown("MLKEM1024-P521", &vectors.mlkem1024_p521);
         }
         _ => {
             eprintln!(

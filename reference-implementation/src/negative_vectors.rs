@@ -1,11 +1,11 @@
 //! Test vectors for inputs that must be rejected
 
 use crate::error::Error;
-use crate::group::{NominalGroup, P256, P384, X25519};
+use crate::group::{NominalGroup, P256, P384, P521, X25519};
 use crate::hybrid::HybridKem;
 use crate::kem::{EncapsDerand, MlKem768, MlKem1024, PqKem};
 use crate::test_vectors::{Purpose, random};
-use crate::{MlKem768P256, MlKem768X25519, MlKem1024P384};
+use crate::{MlKem768P256, MlKem768X25519, MlKem1024P384, MlKem1024P521};
 use hex_literal::hex;
 use serde::{Deserialize, Serialize};
 
@@ -72,6 +72,7 @@ pub struct NegativeTestVectors {
     pub mlkem768_p256: Vec<NegativeTestVector>,
     pub mlkem768_x25519: Vec<NegativeTestVector>,
     pub mlkem1024_p384: Vec<NegativeTestVector>,
+    pub mlkem1024_p521: Vec<NegativeTestVector>,
 }
 
 /// Generates negative vectors by replacing parts of the inputs to otherwise valid operations
@@ -164,12 +165,23 @@ const P384_UNREDUCED: [u8; 97] = hex!(
     "3cf99ef04f51a5ea630ba3f9f960dd593a14c9be39fd2bd215d3b4b08aaaf86b"
     "bf927f2c46e52ab06fb742b8850e521e"
 );
+const P521_UNREDUCED: [u8; 133] = hex!(
+    "04"
+    "01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    "00d20ec9fea6b577c10d26ca1bb446f40b299e648b1ad508aad068896fee3f8e61"
+    "4bc63054d5772bf01a65d412e0bcaa8e965d2f5d332d7f39f846d440ae001f4f87"
+);
 
 const P256_ORDER: [u8; 32] =
     hex!("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
 const P384_ORDER: [u8; 48] = hex!(
     "ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf"
     "581a0db248b0a77aecec196accc52973"
+);
+const P521_ORDER: [u8; 66] = hex!(
+    "01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    "fa51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409"
 );
 
 // The encodings of points of small order on Curve25519 and its twist, with the most significant
@@ -224,6 +236,21 @@ impl NegativeTestVectors {
         mlkem1024_p384
             .push(p384.encaps_randomness("the only candidate scalar is zero", &[0x00; 48]));
 
+        let p521 = Generator::<MlKem1024P521, MlKem1024, P521>::new();
+        let mut mlkem1024_p521 = p521.nist_curve_vectors(&P521_UNREDUCED);
+        mlkem1024_p521.push(p521.encaps_randomness(
+            "the only candidate scalar is equal to the group order",
+            &P521_ORDER,
+        ));
+        mlkem1024_p521
+            .push(p521.encaps_randomness("the only candidate scalar is zero", &[0x00; 66]));
+        let mut masked_to_order = P521_ORDER;
+        masked_to_order[0] = 0xff;
+        mlkem1024_p521.push(p521.encaps_randomness(
+            "the only candidate scalar is equal to the group order after masking",
+            &masked_to_order,
+        ));
+
         let x25519 = Generator::<MlKem768X25519, MlKem768, X25519>::new();
         let err = Error::AllZeroSharedSecret;
         let mut mlkem768_x25519 = vec![x25519.encaps(
@@ -244,6 +271,7 @@ impl NegativeTestVectors {
             mlkem768_p256,
             mlkem768_x25519,
             mlkem1024_p384,
+            mlkem1024_p521,
         }
     }
 }
@@ -267,6 +295,9 @@ mod test {
         }
         for vector in vectors.mlkem1024_p384 {
             assert!(vector.run::<MlKem1024P384>().is_err());
+        }
+        for vector in vectors.mlkem1024_p521 {
+            assert!(vector.run::<MlKem1024P521>().is_err());
         }
     }
 }

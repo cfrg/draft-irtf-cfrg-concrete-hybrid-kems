@@ -21,22 +21,27 @@ import (
 type group struct {
 	curve                 ecdh.Curve
 	nSeed, nScalar, nElem int
+	mask                  byte // RandomScalar bitmask for the first byte of each candidate
 }
 
 var (
-	p256   = group{ecdh.P256(), 128, 32, 65}
-	p384   = group{ecdh.P384(), 48, 48, 97}
-	x25519 = group{ecdh.X25519(), 32, 32, 32}
+	p256   = group{ecdh.P256(), 128, 32, 65, 0xff}
+	p384   = group{ecdh.P384(), 48, 48, 97, 0xff}
+	p521   = group{ecdh.P521(), 66, 66, 133, 0x01}
+	x25519 = group{ecdh.X25519(), 32, 32, 32, 0xff}
 )
 
-// randomScalar relies on NewPrivateKey failing exactly when a NIST curve scalar is zero or at
-// least the group order.  It accepts any 32-byte string for X25519.
+// randomScalar masks the first byte of each candidate, then relies on NewPrivateKey failing
+// exactly when a NIST curve scalar is zero or at least the group order.  It accepts any 32-byte
+// string for X25519.
 func (g group) randomScalar(seed []byte) (*ecdh.PrivateKey, error) {
 	if len(seed) != g.nSeed {
 		return nil, errors.New("wrong seed length")
 	}
 	for ; len(seed) >= g.nScalar; seed = seed[g.nScalar:] {
-		if sk, err := g.curve.NewPrivateKey(seed[:g.nScalar]); err == nil {
+		candidate := bytes.Clone(seed[:g.nScalar])
+		candidate[0] &= g.mask
+		if sk, err := g.curve.NewPrivateKey(candidate); err == nil {
 			return sk, nil
 		}
 	}
@@ -120,6 +125,7 @@ var kems = map[string]hybridKEM{
 	"mlkem768_p256":   {mlkem768, p256, "MLKEM768-P256"},
 	"mlkem768_x25519": {mlkem768, x25519, `\.//^\`},
 	"mlkem1024_p384":  {mlkem1024, p384, "MLKEM1024-P384"},
+	"mlkem1024_p521":  {mlkem1024, p521, "MLKEM1024-P521"},
 }
 
 type keyPair struct {
