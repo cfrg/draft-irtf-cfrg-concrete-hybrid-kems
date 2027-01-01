@@ -46,6 +46,11 @@ fn main() {
     println!();
     convert_hybrid_kem_vectors(&test_vectors.mlkem1024_p384);
 
+    // Convert MLKEM1024-P521
+    println!("## MLKEM1024-P521");
+    println!();
+    convert_hybrid_kem_vectors(&test_vectors.mlkem1024_p521);
+
     eprintln!("Markdown conversion completed successfully!");
 }
 

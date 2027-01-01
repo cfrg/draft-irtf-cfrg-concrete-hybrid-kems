@@ -78,7 +78,7 @@ impl NominalGroup for X25519 {
 }
 
 macro_rules! define_nist_group {
-    ($group:ident, $mod:ident, $nseed:literal, $curve:ident) => {
+    ($group:ident, $mod:ident, $nseed:literal, $curve:ident, $mask:literal) => {
         pub struct $group;
 
         impl SeedSize for $group {
@@ -123,6 +123,7 @@ macro_rules! define_nist_group {
                     let scalar_bytes = &seed[start..end];
                     let mut scalar_repr = <$mod::Scalar as PrimeField>::Repr::default();
                     scalar_repr.copy_from_slice(scalar_bytes);
+                    scalar_repr[0] &= $mask;
 
                     let Some(scalar) = $mod::Scalar::from_repr(scalar_repr).into_option() else {
                         continue;
@@ -183,8 +184,10 @@ macro_rules! define_nist_group {
     };
 }
 
-define_nist_group! { P256, p256, 128, NistP256 }
-define_nist_group! { P384, p384, 48, NistP384 }
+// The last argument is the RandomScalar bitmask applied to the first byte of each candidate
+define_nist_group! { P256, p256, 128, NistP256, 0xff }
+define_nist_group! { P384, p384, 48, NistP384, 0xff }
+define_nist_group! { P521, p521, 66, NistP521, 0x01 }
 
 #[cfg(test)]
 pub mod test {
@@ -289,6 +292,11 @@ pub mod test {
     }
 
     #[test]
+    fn p521() {
+        test_all::<P521>();
+    }
+
+    #[test]
     fn x25519() {
         test_all::<X25519>();
     }
@@ -300,10 +308,14 @@ pub mod test {
         "ffffffffffffffffffffffffffffffffffffffffffffffff"
         "c7634d81f4372ddf581a0db248b0a77aecec196accc52973"
     );
+    const P521_ORDER: [u8; 66] = hex!(
+        "01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        "fa51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409"
+    );
 
     fn minus_one(order: &[u8]) -> Vec<u8> {
         let mut out = order.to_vec();
-        *out.last_mut().unwrap() -= 1; // Both orders are odd, so there is no borrowing
+        *out.last_mut().unwrap() -= 1; // All of the orders are odd, so there is no borrowing
         out
     }
 
@@ -353,6 +365,59 @@ pub mod test {
             P384::random_scalar(&P384_ORDER.to_vec()),
             Err(Error::RandomScalarFailure)
         );
+    }
+
+    #[test]
+    fn p521_random_scalar_mask() {
+        // Only the low bit of the first byte of the seed is used
+        let seed = vec![0xa5u8; P521::SEED_SIZE];
+        let mut masked_seed = seed.clone();
+        masked_seed[0] &= 0x01;
+
+        let scalar = P521::random_scalar(&seed).unwrap();
+        assert_eq!(P521::random_scalar(&masked_seed), Ok(scalar.clone()));
+        assert_eq!(scalar[0], 0x01);
+        assert_eq!(&scalar[1..], &seed[1..]);
+    }
+
+    #[test]
+    fn p521_random_scalar_max() {
+        // After masking, the seed is the largest valid scalar
+        let good = minus_one(&P521_ORDER);
+        let mut seed = good.clone();
+        seed[0] = 0xff;
+        assert_eq!(P521::random_scalar(&seed), Ok(good));
+    }
+
+    // P-521 has a single candidate, so a single rejection exhausts the seed
+    #[test]
+    fn p521_random_scalar_exhaustion_max() {
+        // After masking, an all-0xff seed is 2^521 - 1, which exceeds the order
+        assert_eq!(
+            P521::random_scalar(&vec![0xff; P521::SEED_SIZE]),
+            Err(Error::RandomScalarFailure)
+        );
+    }
+
+    #[test]
+    fn p521_random_scalar_exhaustion_zero() {
+        assert_eq!(
+            P521::random_scalar(&vec![0x00; P521::SEED_SIZE]),
+            Err(Error::RandomScalarFailure)
+        );
+    }
+
+    #[test]
+    fn p521_random_scalar_exhaustion_order() {
+        assert_eq!(
+            P521::random_scalar(&P521_ORDER.to_vec()),
+            Err(Error::RandomScalarFailure)
+        );
+
+        // After masking, the seed is equal to the order
+        let mut seed = P521_ORDER.to_vec();
+        seed[0] = 0xff;
+        assert_eq!(P521::random_scalar(&seed), Err(Error::RandomScalarFailure));
     }
 
     // Encodings of the points of small order on Curve25519 and its twist: 0, 1, the two
@@ -440,5 +505,10 @@ pub mod test {
     #[test]
     fn p384_invalid_elements() {
         test_invalid_elements::<P384>();
+    }
+
+    #[test]
+    fn p521_invalid_elements() {
+        test_invalid_elements::<P521>();
     }
 }
